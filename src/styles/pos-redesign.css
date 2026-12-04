@@ -422,3 +422,31 @@
  .fastcart-terminal .pos-cart-panel {order:1;}
  .fastcart-terminal .pos-product-card {height:142px!important;}
 }
+
+/* Touch checkout: preserve all live controls and allow independent catalog/cart scrolling. */
+.fastcart-terminal button {touch-action:manipulation;}
+.fastcart-terminal .pos-cart-panel input[type="number"] {min-height:34px!important;}
+.fastcart-terminal .pos-products-panel .pos-catalog-grid > div {min-width:0;}
+@media(max-width:760px){
+ .fastcart-terminal > header.pos-command-bar {margin:4px 6px 0;padding:8px 10px;}
+ .fastcart-terminal .pos-command-meta {flex-wrap:wrap;}
+ .fastcart-terminal .fastcart-workspace.pos-checkout-first {padding:6px!important;gap:8px;scroll-padding-bottom:20px;}
+ .fastcart-terminal .pos-products-panel {flex:0 0 auto!important;min-height:0!important;max-height:none!important;}
+ .fastcart-terminal .pos-products-panel > div:nth-child(2) {max-height:46dvh;min-height:160px!important;}
+ .fastcart-terminal .pos-products-panel > div:first-child {padding:10px!important;}
+ .fastcart-terminal .pos-products-panel input[type="text"] {font-size:16px!important;min-height:44px;}
+ .fastcart-terminal .pos-products-panel button:not(.pos-product-card) {min-height:36px;}
+ .fastcart-terminal .pos-catalog-grid {grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;}
+ .fastcart-terminal .pos-cart-panel {flex:0 0 auto!important;min-height:240px!important;}
+ .fastcart-terminal .pos-cart-panel .flex-1.overflow-y-auto {max-height:36dvh;min-height:100px!important;}
+ .fastcart-terminal .pos-cart-panel button {min-height:38px;}
+ .fastcart-terminal .pos-cart-panel button:has(svg.lucide-credit-card) {min-height:48px;font-size:16px;}
+ .fastcart-terminal .pos-cart-panel input[type="number"] {font-size:16px!important;}
+ .fastcart-terminal .pos-actions-panel {flex:0 0 auto!important;}
+ .fastcart-terminal .pos-actions-panel button {min-height:42px;}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .fastcart-terminal .fastcart-workspace.pos-checkout-first {grid-template-columns:minmax(0,1fr) minmax(280px,42%);grid-template-rows:minmax(0,1fr) minmax(100px,22%);}
+ .fastcart-terminal .pos-catalog-grid {grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important;}
+ .fastcart-terminal .pos-cart-panel button {min-height:34px;}
+}
