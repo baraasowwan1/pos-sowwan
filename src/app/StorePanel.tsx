@@ -1456,7 +1456,7 @@ ${filtered.length > 0 ? `
 
   /* ─── MAIN 3-COLUMN POS LAYOUT ───────────────────────────────────────────── */
   return (
-    <div dir="rtl" className="pos-terminal flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-800" style={{colorScheme:"light",fontFamily:"'Cairo','Inter',sans-serif",background:"#F4F6FB",color:"#24352f"}}>
+    <div dir="rtl" className="pos-terminal fastcart-terminal flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-800" style={{colorScheme:"light",fontFamily:"'Cairo','Inter',sans-serif",background:"#e8f3fb",color:"#24352f"}}>
       <header className="pos-command-bar shrink-0">
         <div className="pos-brand-lockup">
           <div className="pos-brand-mark"><ShoppingCart size={22}/></div>
@@ -1468,18 +1468,18 @@ ${filtered.length > 0 ? `
           <button onClick={() => { setShowCatalog(true); setQ(""); setCat("الكل"); setPosTab("all"); searchRef.current?.focus(); }} className="pos-new-search"><Search size={15}/> بحث جديد <kbd>⌕</kbd></button>
         </div>
       </header>
-      <main dir="rtl" className="pos-workspace pos-checkout-first min-h-0 flex-1 overflow-hidden" style={{background:"#F4F6FB",fontFamily:"'Cairo','Inter',sans-serif"}} aria-label="نقطة البيع">
+      <main dir="rtl" className="pos-workspace pos-checkout-first fastcart-workspace min-h-0 flex-1 overflow-hidden" style={{background:"#e8f3fb",fontFamily:"'Cairo','Inter',sans-serif"}} aria-label="نقطة البيع">
 
       {/* ══ LEFT PANEL — Cart ══════════════════════════════════════════════════ */}
       <div className="pos-cart-panel flex flex-col overflow-hidden shrink-0" style={{width:390,minWidth:340,background:"#FFFFFF",color:"#24352f"}}>
 
         {/* Cart header */}
-        <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b !border-slate-200" style={{background:"#29356F"}}>
+        <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b !border-slate-200" style={{background:"#237c9d"}}>
           <div className="flex items-center gap-2">
             <ShoppingCart size={16} className="text-white" />
             <span className="font-black text-white text-sm">الفاتورة</span>
             {cart.length > 0 && (
-              <span className="text-xs font-black px-2 py-0.5 rounded-full" style={{background:"#F28C45",color:"#29356F"}}>
+              <span className="text-xs font-black px-2 py-0.5 rounded-full" style={{background:"#43afd0",color:"#237c9d"}}>
                 {cart.reduce((a,i)=>a+i.qty,0)}
               </span>
             )}
@@ -1517,12 +1517,12 @@ ${filtered.length > 0 ? `
               {posCustomers.filter(c => c.name.includes(customerQ) || (c.phone||"").includes(customerQ)).slice(0,8).map(c => (
                 <button key={c.id} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-all text-right"
                   onClick={() => { setSelectedCustomer(c); setCustomerQ(""); setShowCustSearch(false); }}>
-                  <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-black" style={{background:"#29356F",color:"white"}}>{c.name.charAt(0)}</div>
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-black" style={{background:"#237c9d",color:"white"}}>{c.name.charAt(0)}</div>
                   <div className="text-right flex-1">
                     <p className="text-sm font-bold !text-slate-800">{c.name}</p>
                     <p className="text-xs !text-slate-500">{c.phone}</p>
                   </div>
-                  {(c.loyaltyPoints||0) > 0 && <span className="text-xs font-black" style={{color:"#F28C45"}}>{c.loyaltyPoints} نقطة</span>}
+                  {(c.loyaltyPoints||0) > 0 && <span className="text-xs font-black" style={{color:"#43afd0"}}>{c.loyaltyPoints} نقطة</span>}
                 </button>
               ))}
               {posCustomers.filter(c => c.name.includes(customerQ) || (c.phone||"").includes(customerQ)).length === 0 && (
@@ -1533,13 +1533,13 @@ ${filtered.length > 0 ? `
           {selectedCustomer && (
             <div className="flex items-center justify-between mt-1.5 px-1">
               <div className="flex items-center gap-1.5">
-                <CheckCircle size={12} style={{color:"#29356F"}} />
-                <span className="text-xs font-bold" style={{color:"#29356F"}}>{selectedCustomer.name}</span>
+                <CheckCircle size={12} style={{color:"#237c9d"}} />
+                <span className="text-xs font-bold" style={{color:"#237c9d"}}>{selectedCustomer.name}</span>
               </div>
               {(selectedCustomer.loyaltyPoints||0) > 0 && (
                 <div className="flex items-center gap-1">
-                  <Star size={11} style={{color:"#F28C45"}} />
-                  <span className="text-xs font-black" style={{color:"#F28C45"}}>{selectedCustomer.loyaltyPoints} نقطة</span>
+                  <Star size={11} style={{color:"#43afd0"}} />
+                  <span className="text-xs font-black" style={{color:"#43afd0"}}>{selectedCustomer.loyaltyPoints} نقطة</span>
                 </div>
               )}
             </div>
@@ -1551,7 +1551,7 @@ ${filtered.length > 0 ? `
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full py-10 px-4">
               <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3" style={{background:"#F0EEE9"}}>
-                <ShoppingCart size={28} style={{color:"#F28C45"}} />
+                <ShoppingCart size={28} style={{color:"#43afd0"}} />
               </div>
               <p className="text-sm font-bold !text-slate-500">السلة فارغة</p>
               <p className="text-xs !text-slate-500 mt-1">اضغط على منتج لإضافته</p>
@@ -1564,10 +1564,10 @@ ${filtered.length > 0 ? `
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold !text-slate-800 truncate leading-tight">{item.product.nameAr}</p>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-xs font-black" style={{color:"#29356F"}}>{(item.product.sellPrice * (1 - item.discount/100)).toFixed(3)}</span>
+                        <span className="text-xs font-black" style={{color:"#237c9d"}}>{(item.product.sellPrice * (1 - item.discount/100)).toFixed(3)}</span>
                         <span className="text-xs !text-slate-500">JOD</span>
                         {item.discount > 0 && <span className="text-xs line-through !text-slate-500">{item.product.sellPrice.toFixed(3)}</span>}
-                        {item.promoApplied && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{background:"#29356F",color:"#F28C45"}}>{item.promoApplied}</span>}
+                        {item.promoApplied && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{background:"#237c9d",color:"#43afd0"}}>{item.promoApplied}</span>}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -1605,7 +1605,7 @@ ${filtered.length > 0 ? `
                       <input type="range" min={0} max={100} step={0.5} value={item.discount}
                         onChange={e => updd(item.product.id, parseFloat(e.target.value))}
                         className="flex-1 h-1 accent-indigo-600 cursor-pointer" />
-                      <span className="text-xs font-black w-8 text-left" style={{color: item.discount > 0 ? "#29356F" : undefined}}>{item.discount}%</span>
+                      <span className="text-xs font-black w-8 text-left" style={{color: item.discount > 0 ? "#237c9d" : undefined}}>{item.discount}%</span>
                     </div>
                   )}
                 </div>
@@ -1641,7 +1641,7 @@ ${filtered.length > 0 ? `
                 <div className="flex items-center gap-2 py-0.5">
                   <span className="text-xs !text-slate-500 shrink-0">خصم الفاتورة</span>
                   <input type="range" min={0} max={100} step={0.5} value={disc} onChange={e => setDisc(parseFloat(e.target.value))} className="flex-1 h-1 accent-indigo-600 cursor-pointer" />
-                  <span className="text-xs font-black w-8 text-left" style={{color: disc > 0 ? "#29356F" : undefined}}>{disc}%</span>
+                  <span className="text-xs font-black w-8 text-left" style={{color: disc > 0 ? "#237c9d" : undefined}}>{disc}%</span>
                 </div>
               )}
               {da > 0 && <div className="flex justify-between text-sm"><span className="text-red-500">خصم</span><span className="font-bold text-red-500">-{da.toFixed(3)} JOD</span></div>}
@@ -1651,7 +1651,7 @@ ${filtered.length > 0 ? `
               {couponDiscount > 0 && <div className="flex justify-between text-sm"><span className="text-blue-500">كوبون</span><span className="font-bold text-blue-600">-{couponDiscount.toFixed(3)} JOD</span></div>}
               <div className="flex justify-between pt-1.5 border-t !border-slate-200">
                 <span className="font-black text-base">الإجمالي</span>
-                <span className="font-black text-xl" style={{color:"#29356F"}}>{finalTotal.toFixed(3)} JOD</span>
+                <span className="font-black text-xl" style={{color:"#237c9d"}}>{finalTotal.toFixed(3)} JOD</span>
               </div>
             </div>
             <div className="flex gap-1.5 px-3 pb-3">
@@ -1666,7 +1666,7 @@ ${filtered.length > 0 ? `
               </button>
               <button onClick={() => setShowPay(true)}
                 className="flex-1 h-10 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{background:"#F28C45",color:"#29356F"}}>
+                style={{background:"#43afd0",color:"#ffffff"}}>
                 <CreditCard size={15} />الدفع
               </button>
             </div>
@@ -1677,10 +1677,10 @@ ${filtered.length > 0 ? `
       {/* ══ CENTER PANEL — Products ════════════════════════════════════════════ */}
       <div className="pos-products-panel min-w-0 flex flex-col overflow-hidden" style={{background:"#FFFFFF",color:"#24352f"}}>
         {/* Toolbar */}
-        <div className="shrink-0 px-4 py-3 border-b border-[#E1E5EF] space-y-3" style={{background:"#FFFFFF"}}>
+        <div className="shrink-0 px-4 py-3 border-b border-[#dcebf3] space-y-3" style={{background:"#FFFFFF"}}>
           <div className="flex items-center justify-between gap-3">
-            <div><h2 className="text-base font-black" style={{color:"#29356F"}}>المنتجات</h2><p className="text-xs mt-0.5 !text-slate-500">اختَر المنتج لإضافته إلى الفاتورة</p></div>
-            <div className="hidden sm:flex items-center gap-2 text-xs font-bold rounded-full px-3 py-1.5" style={{background:"#EEF0FF",color:"#384A9A"}}><span className="w-2 h-2 rounded-full" style={{background:isOnline?"#4F46E5":"#d97706"}} />{isOnline ? "متصل" : "دون اتصال"} · {prods.length} منتج</div>
+            <div><h2 className="text-base font-black" style={{color:"#237c9d"}}>المنتجات</h2><p className="text-xs mt-0.5 !text-slate-500">اختَر المنتج لإضافته إلى الفاتورة</p></div>
+            <div className="hidden sm:flex items-center gap-2 text-xs font-bold rounded-full px-3 py-1.5" style={{background:"#e0f3fa",color:"#237c9d"}}><span className="w-2 h-2 rounded-full" style={{background:isOnline?"#4F46E5":"#d97706"}} />{isOnline ? "متصل" : "دون اتصال"} · {prods.length} منتج</div>
           </div>
           {!isOnline && (
             <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 text-xs font-bold text-orange-700">
@@ -1690,10 +1690,10 @@ ${filtered.length > 0 ? `
           <div className="flex gap-2">
             <div className="flex-1 relative">
               {scannerMode ? (
-                <div className="pos-barcode-scanner w-full h-10 rounded-xl border-2 border-dashed flex items-center gap-2 px-3" style={{borderColor:"#F28C45",background:"#FFF5ED"}}>
-                  <Scan size={14} style={{color:"#F28C45"}} className="shrink-0 animate-pulse" />
+                <div className="pos-barcode-scanner w-full h-10 rounded-xl border-2 border-dashed flex items-center gap-2 px-3" style={{borderColor:"#43afd0",background:"#FFF5ED"}}>
+                  <Scan size={14} style={{color:"#43afd0"}} className="shrink-0 animate-pulse" />
                   <input ref={searchRef} type="text" value={q} onChange={e => { setQ(e.target.value); setShowCatalog(true); }} onKeyDown={handleSearchKey}
-                    className="flex-1 bg-transparent outline-none text-sm font-bold" placeholder="امسح الباركود..." autoFocus style={{color:"#29356F"}} />
+                    className="flex-1 bg-transparent outline-none text-sm font-bold" placeholder="امسح الباركود..." autoFocus style={{color:"#237c9d"}} />
                 </div>
               ) : (
                 <div className="relative">
@@ -1707,7 +1707,7 @@ ${filtered.length > 0 ? `
             </div>
             <button onClick={() => { setScannerMode(m => !m); setQ(""); setTimeout(() => searchRef.current?.focus(), 50); }}
               className="w-10 h-10 rounded-xl border transition-all flex items-center justify-center shrink-0"
-              style={scannerMode ? {background:"#29356F",borderColor:"#29356F",color:"white"} : {background:"white",borderColor:"#E1E5EF",color:"#6b7280"}}>
+              style={scannerMode ? {background:"#237c9d",borderColor:"#237c9d",color:"white"} : {background:"white",borderColor:"#dcebf3",color:"#6b7280"}}>
               <Scan size={15} />
             </button>
             <button onClick={() => setVm(v => v === "grid" ? "list" : "grid")}
@@ -1720,7 +1720,7 @@ ${filtered.length > 0 ? `
               type="button"
               onClick={() => { setManualEntry({ barcode: "" }); setManualForm({ nameAr: "", sellPrice: "", qty: "1" }); }}
               className="h-9 px-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all hover:bg-indigo-50"
-              style={{ borderColor: "#D9DFF0", background: "#FFFFFF", color: "#29356F" }}
+              style={{ borderColor: "#D9DFF0", background: "#FFFFFF", color: "#237c9d" }}
             >
               <Plus size={14} /> إضافة منتج يدوي
             </button>
@@ -1733,7 +1733,7 @@ ${filtered.length > 0 ? `
               return (
                 <button key={t} onClick={() => { setShowCatalog(true); setPosTab(t); }}
                   className="flex items-center gap-1 px-2.5 h-7 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0"
-                  style={posTab === t ? {background:"#29356F",color:"white"} : {background:"#F0F2F8",color:"#666"}}>
+                  style={posTab === t ? {background:"#237c9d",color:"white"} : {background:"#edf6fb",color:"#666"}}>
                   {labels[i]}
                 </button>
               );
@@ -1744,8 +1744,8 @@ ${filtered.length > 0 ? `
               <button key={c} onClick={() => { setShowCatalog(true); setCat(cat === c ? "" : c); }}
                 className="px-2.5 h-7 rounded-lg text-xs font-bold whitespace-nowrap transition-all shrink-0"
                 style={cat === c
-                  ? {background:"#F28C45",color:"#29356F",fontWeight:800}
-                  : {background:"#F0F2F8",color:"#555"}}>
+                  ? {background:"#43afd0",color:"#237c9d",fontWeight:800}
+                  : {background:"#edf6fb",color:"#555"}}>
                 {c}
               </button>
             ))}
@@ -1761,7 +1761,7 @@ ${filtered.length > 0 ? `
         </div>
 
         {/* Product catalog */}
-        {true ? (<div className="flex-1 min-h-0 overflow-y-auto p-3" style={{background:"#F4F6FB"}}>
+        {true ? (<div className="flex-1 min-h-0 overflow-y-auto p-3" style={{background:"#e8f3fb"}}>
           {prods.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full py-16">
               <Package size={40} className="!text-slate-500/30 mb-3" />
@@ -1769,7 +1769,7 @@ ${filtered.length > 0 ? `
               {q && <button onClick={() => setQ("")} className="mt-2 text-xs text-indigo-900 hover:underline">مسح البحث</button>}
             </div>
           ) : vm === "grid" ? (
-            <div className="pos-catalog-grid grid gap-3 p-1" style={{gridTemplateColumns:"repeat(auto-fill,minmax(155px,1fr))"}}>
+            <div className="pos-catalog-grid grid gap-3 p-1" style={{gridTemplateColumns:"repeat(auto-fill,minmax(118px,1fr))"}}>
               {displayedProds.map(p => {
                 const inCart = cart.find(i => i.product.id === p.id);
                 const outOfStock = p.stock <= 0;
@@ -1777,21 +1777,21 @@ ${filtered.length > 0 ? `
                 return (
                   <div key={p.id} className="relative group">
                     <button onClick={() => add(p)} disabled={outOfStock}
-                      className="pos-product-card w-full flex flex-col rounded-[20px] border transition-all text-right overflow-hidden active:scale-[0.98] hover:-translate-y-1 hover:shadow-lg min-h-[176px]"
+                      className="pos-product-card w-full flex flex-col rounded-[20px] border transition-all text-right overflow-hidden active:scale-[0.98] hover:-translate-y-1 hover:shadow-lg min-h-[142px]"
                       style={outOfStock
-                        ? {opacity:0.55,cursor:"not-allowed",borderColor:"#E1E5EF",background:"#F7F8FC"}
+                        ? {opacity:0.55,cursor:"not-allowed",borderColor:"#dcebf3",background:"#F7F8FC"}
                         : inCart
-                        ? {borderColor:"#29356F",background:"#EEF0FF",boxShadow:"0 0 0 3px rgba(23,58,52,0.08)"}
-                        : {borderColor:"#E1E5EF",background:"white"}}>
+                        ? {borderColor:"#237c9d",background:"#e0f3fa",boxShadow:"0 0 0 3px rgba(23,58,52,0.08)"}
+                        : {borderColor:"#dcebf3",background:"white"}}>
                       {/* Image — fixed 68px height, letter fallback when no image */}
                       <div className="w-full relative overflow-hidden shrink-0"
-                        style={{height:94, background: inCart ? "#DDE3FF" : "#F0F2F8"}}>
-                        <img src={p.image} alt={p.nameAr} className="w-full h-full object-cover" loading="lazy"
+                        style={{height:80, background: inCart ? "#d2edf7" : "#edf6fb"}}>
+                        <img src={p.image} alt={p.nameAr} className="w-full h-full object-contain p-2" loading="lazy"
                           style={{display: p.image ? undefined : "none"}}
                           onError={e => { (e.target as HTMLImageElement).style.display="none"; }} />
                         {!p.image && (
                           <span className="absolute inset-0 flex items-center justify-center text-3xl font-black select-none"
-                            style={{color:"#29356F",opacity:0.18}}>{p.nameAr?.charAt(0)||"؟"}</span>
+                            style={{color:"#237c9d",opacity:0.18}}>{p.nameAr?.charAt(0)||"؟"}</span>
                         )}
                         {outOfStock && (
                           <div className="absolute inset-0 flex items-center justify-center" style={{background:"rgba(0,0,0,0.52)"}}>
@@ -1800,7 +1800,7 @@ ${filtered.length > 0 ? `
                         )}
                         {inCart && (
                           <span className="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow"
-                            style={{background:"#29356F",color:"#F28C45"}}>{inCart.qty}</span>
+                            style={{background:"#237c9d",color:"#43afd0"}}>{inCart.qty}</span>
                         )}
                         {low && !outOfStock && !inCart && (
                           <span className="absolute top-1 left-1 text-[9px] font-black px-1 py-0.5 rounded shadow"
@@ -1813,7 +1813,7 @@ ${filtered.length > 0 ? `
                           {p.nameAr}
                         </p>
                         <div className="flex items-baseline gap-1 mt-1">
-                          <span className="text-sm font-black" style={{color:"#29356F"}}>{p.sellPrice.toFixed(3)}</span>
+                          <span className="text-sm font-black" style={{color:"#237c9d"}}>{p.sellPrice.toFixed(3)}</span>
                           <span className="text-[9px] font-medium" style={{color:"#aaa"}}>JOD</span>
                         </div>
                       </div>
@@ -1837,12 +1837,12 @@ ${filtered.length > 0 ? `
                   <button key={p.id} onClick={() => add(p)} disabled={outOfStock}
                     className="w-full flex items-center gap-2.5 rounded-xl border px-3 py-2 transition-all text-right active:scale-[0.99]"
                     style={outOfStock
-                      ? {opacity:0.55,cursor:"not-allowed",borderColor:"#E1E5EF",background:"#F7F8FC"}
+                      ? {opacity:0.55,cursor:"not-allowed",borderColor:"#dcebf3",background:"#F7F8FC"}
                       : inCart
-                      ? {borderColor:"#29356F",background:"#EEF0FF"}
-                      : {borderColor:"#E1E5EF",background:"white"}}>
+                      ? {borderColor:"#237c9d",background:"#e0f3fa"}
+                      : {borderColor:"#dcebf3",background:"white"}}>
                     <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden text-xl font-black"
-                      style={{background: inCart ? "#DDE3FF" : "#E8EBF5", color:"#29356F"}}>
+                      style={{background: inCart ? "#d2edf7" : "#E8EBF5", color:"#237c9d"}}>
                       {p.image
                         ? <img src={p.image} alt={p.nameAr} className="w-full h-full object-cover" loading="lazy" onError={e => { (e.target as HTMLImageElement).style.display="none"; }} />
                         : <span style={{opacity:0.28}}>{p.nameAr?.charAt(0)||"؟"}</span>
@@ -1859,12 +1859,12 @@ ${filtered.length > 0 ? `
                     </div>
                     <div className="shrink-0 flex items-center gap-1.5">
                       <div className="text-left">
-                        <p className="text-sm font-black" style={{color:"#29356F"}}>{p.sellPrice.toFixed(3)}</p>
+                        <p className="text-sm font-black" style={{color:"#237c9d"}}>{p.sellPrice.toFixed(3)}</p>
                         <p className="text-[10px]" style={{color:"#aaa"}}>JOD</p>
                       </div>
                       {inCart && (
                         <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black"
-                          style={{background:"#29356F",color:"#F28C45"}}>{inCart.qty}</span>
+                          style={{background:"#237c9d",color:"#43afd0"}}>{inCart.qty}</span>
                       )}
                     </div>
                   </button>
@@ -1875,8 +1875,8 @@ ${filtered.length > 0 ? `
           <div ref={loadMoreRef} className="h-4" />
         </div>) : (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" style={{background:"#F7F8FC"}}>
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style={{background:"#E1E6FF",color:"#29356F"}}><Scan size={30} /></div>
-            <p className="font-black text-base" style={{color:"#29356F"}}>لا توجد منتجات مطابقة</p>
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style={{background:"#E1E6FF",color:"#237c9d"}}><Scan size={30} /></div>
+            <p className="font-black text-base" style={{color:"#237c9d"}}>لا توجد منتجات مطابقة</p>
             <p className="text-sm !text-slate-500 mt-2 max-w-xs">جرّب البحث باسم المنتج أو امسح الباركود، أو غيّر التصنيف المحدد.</p>
           </div>
         )}
@@ -1886,9 +1886,9 @@ ${filtered.length > 0 ? `
       <div className="pos-actions-panel flex flex-col overflow-hidden" style={{width:228,minWidth:228,background:"white"}}>
 
         {/* Header */}
-        <div className="shrink-0 px-4 py-3 border-b !border-slate-200" style={{background:"#29356F"}}>
+        <div className="shrink-0 px-4 py-3 border-b !border-slate-200" style={{background:"#237c9d"}}>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0" style={{background:"#F28C45",color:"#29356F"}}>
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0" style={{background:"#43afd0",color:"#237c9d"}}>
               {posUserName ? posUserName.charAt(0) : "P"}
             </div>
             <div className="flex-1 min-w-0">
@@ -1916,7 +1916,7 @@ ${filtered.length > 0 ? `
                   className="flex flex-col items-center gap-1.5 py-3 rounded-xl border-2 transition-all font-bold text-xs"
                   style={pay === m.id
                     ? {background:m.color,borderColor:m.color,color:"white"}
-                    : {background:"#f9f9f9",borderColor:"#E1E5EF",color:"#6b7280"}}>
+                    : {background:"#f9f9f9",borderColor:"#dcebf3",color:"#6b7280"}}>
                   {m.icon}{m.label}
                 </button>
               ))}
@@ -1969,8 +1969,8 @@ ${filtered.length > 0 ? `
             {selectedCustomer && maxRedeemable > 0 && (
               <button onClick={() => setRedeemPoints(v => !v)}
                 className="w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 transition-all text-xs font-bold"
-                style={redeemPoints ? {background:"#FFF8E7",borderColor:"#F28C45",color:"#92600A"} : {background:"#f9f9f9",borderColor:"#E1E5EF",color:"#6b7280"}}>
-                <div className="flex items-center gap-1.5"><Star size={11} style={{color:"#F28C45"}} />نقاط الولاء</div>
+                style={redeemPoints ? {background:"#FFF8E7",borderColor:"#43afd0",color:"#92600A"} : {background:"#f9f9f9",borderColor:"#dcebf3",color:"#6b7280"}}>
+                <div className="flex items-center gap-1.5"><Star size={11} style={{color:"#43afd0"}} />نقاط الولاء</div>
                 <span>{maxRedeemable} → {(maxRedeemable*loyaltyPV).toFixed(3)}</span>
               </button>
             )}
@@ -1980,7 +1980,7 @@ ${filtered.length > 0 ? `
           <div className="px-3 pb-3">
             <button onClick={() => cart.length > 0 && setShowPay(true)} disabled={cart.length===0}
               className="w-full rounded-xl font-black py-4 flex flex-col items-center gap-0.5 transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{background: cart.length > 0 ? "linear-gradient(135deg,#29356F,#1e4a3f)" : "#E1E5EF", color: cart.length > 0 ? "#F5F6FA" : "#7B849A"}}>
+              style={{background: cart.length > 0 ? "linear-gradient(135deg,#237c9d,#1e4a3f)" : "#dcebf3", color: cart.length > 0 ? "#F5F6FA" : "#7B849A"}}>
               <span className="text-lg font-black">{finalTotal > 0 ? `${finalTotal.toFixed(3)} JOD` : "0.000 JOD"}</span>
               <span className="text-xs font-bold opacity-80">اضغط للدفع</span>
             </button>
@@ -2018,7 +2018,7 @@ ${filtered.length > 0 ? `
           </button>
           <button onClick={() => { setClosingBal(""); setShowCloseSession(true); }}
             className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border-2 text-xs font-bold transition-all hover:opacity-80"
-            style={{borderColor:"#29356F",color:"#29356F"}}>
+            style={{borderColor:"#237c9d",color:"#237c9d"}}>
             <Power size={13} />إغلاق الجلسة
           </button>
         </div>
@@ -2037,7 +2037,7 @@ ${filtered.length > 0 ? `
               ]).map(m => (
                 <button key={m.id} onClick={() => setPay(m.id)}
                   className="flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 transition-all text-xs font-bold"
-                  style={pay === m.id ? {background:"#29356F",borderColor:"#29356F",color:"white"} : {background:"#f9f9f9",borderColor:"#E1E5EF",color:"#6b7280"}}>
+                  style={pay === m.id ? {background:"#237c9d",borderColor:"#237c9d",color:"white"} : {background:"#f9f9f9",borderColor:"#dcebf3",color:"#6b7280"}}>
                   {m.icon}{m.label}
                 </button>
               ))}
