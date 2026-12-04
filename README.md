@@ -1,185 +1,53 @@
 # Sowwanjo POS — نظام نقاط البيع
-**الدومين:** https://pos.sowwanjo.online
 
----
+نظام نقاط بيع وإدارة متاجر متعددة، يشمل المبيعات والمخزون والمنتجات والفواتير وإدارة المستخدمين والسوبر أدمن.
 
-## ✅ حالة الإعداد
+## البنية الحالية
 
-| الخطوة | الحالة |
-|--------|--------|
-| MongoDB Atlas | ✅ جاهز (sowwanpos cluster) |
-| Backend Code | ✅ جاهز (backend/) |
-| Frontend Code | ✅ جاهز (src/) |
-| GitHub | ⏳ ارفع المشروع |
-| Render (Backend) | ⏳ انشر من GitHub |
-| Vercel (Frontend) | ⏳ انشر من GitHub |
+- Frontend: React / TypeScript / Vite — Vercel.
+- Backend: Node.js / Express — Render، مستودع مستقل `serversowpos1`.
+- Database: MongoDB Atlas / Mongoose.
+- Authentication: JWT / bcrypt.
 
----
+Production: https://pos.sowwanjo.online
 
-## 🗄️ MongoDB Atlas — تم الإعداد
+## إعداد البيئة
 
-```
-Cluster:  sowwanpos
-Host:     sowwanpos.ewyiddb.mongodb.net
-User:     broosowwan_db_user
-Password: QzZ3xOMlTIqkBUA3
-Database: sowwanpos-pos
-```
+تُحفظ القيم الفعلية حصراً في إعدادات البيئة الخاصة بالخدمات، ولا تُكتب في المستودع أو ملفات التوثيق.
 
-**Connection String الكامل:**
-```
-mongodb+srv://broosowwan_db_user:QzZ3xOMlTIqkBUA3@sowwanpos.ewyiddb.mongodb.net/sowwanpos-pos?retryWrites=true&w=majority&appName=sowwanpos
-```
+### Render (Backend)
 
-⚠️ **مهم:** تأكد من إضافة `0.0.0.0/0` في Network Access على Atlas حتى يتمكن Render من الاتصال.
+| Variable | Purpose |
+| --- | --- |
+| MONGODB_URI | MongoDB connection string (secret) |
+| JWT_SECRET | Token signing secret |
+| JWT_EXPIRES_IN | Token lifetime |
+| SUPER_ADMIN_EMAIL | Administrator account configuration |
+| SUPER_ADMIN_PASSWORD | Administrator initialization secret |
+| FRONTEND_URL | Allowed frontend origin |
+| NODE_ENV | Runtime environment |
+| PORT | HTTP port |
+| DEFAULT_CURRENCY | Default currency |
+| DEFAULT_TRIAL_DAYS | Default trial duration |
+| DEFAULT_VAT_RATE | Default VAT rate |
 
----
+### Vercel (Frontend)
 
-## 🚀 خطوات النشر الكاملة
+Configure the public API base URL using the environment variable expected by the frontend. Never expose database credentials, JWT signing secrets or administrator passwords through VITE_ variables.
 
-### الخطوة 1 — رفع على GitHub
+## التشغيل والنشر
 
-```bash
-# من مجلد المشروع الرئيسي
-git init
-git add .
-git commit -m "🚀 Sowwanjo POS v1.0 - Initial deployment"
-git branch -M main
-git remote add origin https://github.com/USERNAME/sowwanjo-pos.git
-git push -u origin main
-```
+- Install frontend dependencies with `npm install`.
+- Run locally with `npm run dev`.
+- Build with `npm run build`.
+- Production frontend deployments are managed by Vercel from the configured Git branch.
+- Backend deployments are managed separately by Render.
 
----
+Do not run database initialization or seed commands against an existing production database without reviewing their behavior and taking a backup.
 
-### الخطوة 2 — نشر Backend على Render.com
+## Security
 
-1. اذهب إلى [render.com](https://render.com) → **New → Web Service**
-2. اربط GitHub repo → اختر **Root Directory: `backend`**
-3. **Build Command:** `npm install`
-4. **Start Command:** `node src/server.js`
-5. أضف **Environment Variables** التالية:
-
-| Key | Value |
-|-----|-------|
-| `MONGODB_URI` | `mongodb+srv://broosowwan_db_user:QzZ3xOMlTIqkBUA3@sowwanpos.ewyiddb.mongodb.net/sowwanpos-pos?retryWrites=true&w=majority&appName=sowwanpos` |
-| `JWT_SECRET` | `Sowwanjo@POS#2025!SecureKey$Jordan$96279123456` |
-| `JWT_EXPIRES_IN` | `7d` |
-| `SUPER_ADMIN_EMAIL` | `superadmin@sowwanjo.online` |
-| `SUPER_ADMIN_PASSWORD` | `SA@Jordan#2025!` |
-| `FRONTEND_URL` | `https://pos.sowwanjo.online` |
-| `PORT` | `10000` |
-| `NODE_ENV` | `production` |
-| `DEFAULT_VAT_RATE` | `0.16` |
-| `DEFAULT_CURRENCY` | `JOD` |
-| `DEFAULT_TRIAL_DAYS` | `14` |
-
-6. سيعطيك Render رابطاً مثل: `https://sowwanjo-pos-api.onrender.com`
-
----
-
-### الخطوة 3 — نشر Frontend على Vercel
-
-1. اذهب إلى [vercel.com](https://vercel.com) → **Add New Project**
-2. اربط GitHub repo → **Root Directory: `.`** (المجلد الرئيسي)
-3. أضف **Environment Variable:**
-
-| Key | Value |
-|-----|-------|
-| `VITE_API_URL` | `https://sowwanjo-pos-api.onrender.com/api` |
-
-4. اربط الدومين **pos.sowwanjo.online**:
-   - Vercel → Settings → Domains → أضف `pos.sowwanjo.online`
-   - اذهب لمزود الدومين → أضف DNS record:
-     ```
-     Type: CNAME
-     Name: pos
-     Value: cname.vercel-dns.com
-     ```
-
----
-
-### الخطوة 4 — تهيئة قاعدة البيانات (مرة واحدة فقط)
-
-بعد نشر Backend، شغّل:
-```bash
-cd backend
-npm install
-node src/seed.js
-```
-
-هذا سيُنشئ:
-- ✅ خطط الاشتراك (مبتدئ، احترافي، مؤسسي)
-- ✅ Indexes للأداء السريع
-
----
-
-## 🔑 بيانات الدخول
-
-### المدير العام (Super Admin)
-```
-الرابط: https://pos.sowwanjo.online
-الوصول: اضغط على الشعار 5 مرات متتالية
-المستخدم: superadmin
-كلمة المرور: SA@Jordan#2025!
-```
-
-### المتاجر
-```
-الرابط: https://pos.sowwanjo.online
-البريد: [يُنشأ عند إضافة متجر]
-كلمة المرور: [تُولَّد تلقائياً]
-```
-
----
-
-## 🏗️ معمارية المشروع
-
-```
-sowwanjo-pos/
-├── src/                    ← Frontend (React + Vite + Tailwind)
-│   ├── app/App.tsx         ← النظام كاملاً (2800+ سطر)
-│   └── styles/
-├── backend/                ← Backend (Node.js + Express + MongoDB)
-│   ├── src/
-│   │   ├── server.ts       ← الخادم الرئيسي
-│   │   ├── seed.ts         ← تهيئة البيانات
-│   │   ├── models/         ← نماذج MongoDB
-│   │   ├── routes/         ← API endpoints
-│   │   └── middleware/     ← JWT + Multi-tenant
-│   ├── .env                ← ⚠️ لا ترفعه على GitHub
-│   ├── .env.example        ← نسخة آمنة للمرجع
-│   └── render.yaml         ← إعدادات Render
-├── vercel.json             ← إعدادات Vercel
-├── .gitignore              ← يحمي .env
-└── README.md               ← هذا الملف
-```
-
----
-
-## 📦 التقنيات
-
-| الطبقة | التقنية |
-|--------|---------|
-| Frontend | React 18 + Vite + Tailwind CSS + Cairo Font |
-| Backend | Node.js + Express + TypeScript |
-| Database | MongoDB Atlas (Mongoose) |
-| Auth | JWT + bcrypt |
-| Multi-tenant | store_id isolation على كل query |
-| APIs | Open Food Facts (للسوبرماركت) |
-| Frontend Host | Vercel + pos.sowwanjo.online |
-| Backend Host | Render.com |
-| Database | MongoDB Atlas (sowwanpos cluster) |
-
----
-
-## 💰 التكاليف الشهرية
-
-| الخدمة | التكلفة |
-|--------|---------|
-| MongoDB Atlas M0 | **مجاني** (512MB — يكفي 5 متاجر) |
-| Render Free | **مجاني** (ينام بعد 15 دقيقة) |
-| Render Starter | $7/شهر (لا ينام — موصى به) |
-| Vercel | **مجاني** |
-| **الإجمالي** | **$0 - $7/شهر** |
-
-عند 20+ متجر: انتقل لـ MongoDB M2 ($9/شهر) → **الإجمالي: $16/شهر**
+- Keep .env files and credentials outside version control.
+- Use environment variables and a private password manager for secrets.
+- Rotate any credentials previously committed to Git; removing them from this document does not remove them from historical commits.
+- Back up production data before changing database access or authentication configuration.
