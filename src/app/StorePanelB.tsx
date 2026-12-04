@@ -1,5 +1,5 @@
 // StorePanelB — Sales, Products, Inventory, Customers, Suppliers, Purchases, Expenses, Returns
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -282,8 +282,8 @@ function ProductsMgr() {
     try { return JSON.parse(localStorage.getItem(`sowwanjo_storeinfo_${sid}`) || "{}").category || "supermarket"; } catch { return "supermarket"; }
   })();
   const { data: prodsRaw, loading: prodsLoading, error: prodsError, refresh: refreshProds } = useApiCached<unknown[]>("/products", []);
-  const [prods, setProds] = useState<Product[]>([]);
-  useEffect(() => { setProds(normList<Product>(prodsRaw)); }, [prodsRaw]);
+  const prods = useMemo(() => normList<Product>(prodsRaw), [prodsRaw]);
+  const [page, setPage] = useState(0);
 
   const [q, setQ] = useState("");
   const [catFilter, setCatFilter] = useState("الكل");
@@ -389,10 +389,14 @@ function ProductsMgr() {
   const [f, setF] = useState(emptyF);
 
   const categories = ["الكل", ...Array.from(new Set(prods.map(p => p.category)))];
-  const filtered = prods.filter(p =>
+  const filtered = useMemo(() => prods.filter(p =>
     (catFilter === "الكل" || p.category === catFilter) &&
-    (!q || p.nameAr.includes(q) || p.barcode.includes(q) || p.sku.toLowerCase().includes(q.toLowerCase()))
-  );
+    (!q || p.nameAr.includes(q) || (p.barcode || "").includes(q) || (p.sku || "").toLowerCase().includes(q.toLowerCase()))
+  ), [prods, catFilter, q]);
+  useEffect(() => setPage(0), [q, catFilter]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 50));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleProducts = filtered.slice(currentPage * 50, (currentPage + 1) * 50);
 
   // ── Real OpenFoodFacts API call ────────────────────────────────────────────
   const fetchOFF = async () => {
@@ -492,7 +496,7 @@ function ProductsMgr() {
               defaultValue=""
             >
               <option value="" disabled>اختر منتجاً...</option>
-              {filtered.map(p => <option key={p.id} value={p.id}>{p.nameAr}</option>)}
+              {visibleProducts.map(p => <option key={p.id} value={p.id}>{p.nameAr}</option>)}
             </select>
           </div>
         </div>
@@ -513,13 +517,13 @@ function ProductsMgr() {
         <div className="bg-card rounded-2xl border border-border overflow-hidden">
           {/* Mobile cards */}
           <div className="md:hidden divide-y divide-border/60">
-            {filtered.map(p => {
+            {visibleProducts.map(p => {
               const mg = p.costPrice > 0 ? ((p.sellPrice - p.costPrice) / p.costPrice * 100) : 0;
               const low = p.stock <= p.minStock;
               return (
                 <div key={p.id} className={`p-4 ${p.stock === 0 ? "bg-red-50/20" : ""}`}>
                   <div className="flex items-start gap-3 mb-3">
-                    {p.image ? <img src={p.image} alt={p.nameAr} className="w-12 h-12 rounded-xl object-cover bg-muted shrink-0" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} /> : <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center shrink-0"><Package size={18} className="text-muted-foreground/40" /></div>}
+                    {p.image ? <img loading="lazy" decoding="async" src={p.image} alt={p.nameAr} className="w-12 h-12 rounded-xl object-cover bg-muted shrink-0" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} /> : <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center shrink-0"><Package size={18} className="text-muted-foreground/40" /></div>}
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm">{p.nameAr}</p>
                       <p className="text-xs text-muted-foreground">{p.sku || p.nameEn}</p>
@@ -547,13 +551,13 @@ function ProductsMgr() {
                 {["المنتج","الباركود","الفئة","تكلفة","بيع","مخزون","ربح","الحالة","إجراءات"].map(h => <th key={h} className="text-right p-3.5 font-bold text-muted-foreground text-xs">{h}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-border/60">
-                {filtered.map(p => {
+                {visibleProducts.map(p => {
                   const mg = p.costPrice > 0 ? ((p.sellPrice - p.costPrice) / p.costPrice * 100) : 0;
                   const low = p.stock <= p.minStock;
                   return (
                     <tr key={p.id} className={`hover:bg-muted/20 ${p.stock === 0 ? "bg-red-50/30" : ""}`}>
                       <td className="p-3.5"><div className="flex items-center gap-3">
-                        {p.image ? <img src={p.image} alt={p.nameAr} className="w-10 h-10 rounded-xl object-cover bg-muted shrink-0" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} /> : <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0"><Package size={16} className="text-muted-foreground/40" /></div>}
+                        {p.image ? <img loading="lazy" decoding="async" src={p.image} alt={p.nameAr} className="w-10 h-10 rounded-xl object-cover bg-muted shrink-0" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} /> : <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0"><Package size={16} className="text-muted-foreground/40" /></div>}
                         <div><p className="font-bold">{p.nameAr}</p><p className="text-xs text-muted-foreground">{p.sku || p.nameEn}</p></div>
                       </div></td>
                       <td className="p-3.5 font-mono text-xs text-muted-foreground">{p.barcode}</td>
@@ -577,6 +581,7 @@ function ProductsMgr() {
         </div>
       )}
 
+      {filtered.length > 0 && <div className="flex items-center justify-between gap-2 flex-wrap rounded-xl border bg-card p-3"><span className="text-xs text-muted-foreground">{currentPage * 50 + 1}–{Math.min((currentPage + 1) * 50, filtered.length)} / {filtered.length} منتج</span><div className="flex items-center gap-2"><button disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">السابق</button><span className="text-sm">{currentPage + 1} / {pageCount}</span><button disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">التالي</button></div></div>}
       {/* ── Excel Import Modal ── */}
       {showImport && (
         <Modal title="استيراد منتجات من Excel" sub="يدعم ملفات .xlsx و .xls و .csv" onClose={() => { setShowImport(false); setImportPhase("idle"); }} size="md">
