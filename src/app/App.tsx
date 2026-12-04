@@ -398,12 +398,12 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
       {/* Card header */}
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <button onClick={handleLogoClick} className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 transition-transform active:scale-95 cursor-default"
-          style={{ background: "rgba(23,58,52,0.06)", border: "1.5px solid rgba(23,58,52,0.12)" }}>
+          style={{ background: "rgba(35,124,157,0.06)", border: "1.5px solid rgba(35,124,157,0.12)" }}>
           {branding?.logoUrl
             ? <img src={branding.logoUrl} alt="شعار المنصة" className="w-10 h-10 object-contain" />
-            : <Store size={30} color="#173A34" />}
+            : <Store size={30} color="#237c9d" />}
         </button>
-        <p className="font-black text-2xl" style={{ color: "#173A34", marginBottom: 4 }}>{platformName}</p>
+        <p className="font-black text-2xl" style={{ color: "#237c9d", marginBottom: 4 }}>{platformName}</p>
         <p className="text-sm font-medium" style={{ color: "#888" }}>
           {mode === "admin" ? "دخول المدير العام" : "مرحباً بك — سجّل دخولك للمتابعة"}
         </p>
@@ -411,11 +411,11 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
 
       {/* Mode toggle — shown only when admin unlocked */}
       {adminUnlocked && (
-        <div className="flex rounded-xl p-1 mb-6" style={{ background: "rgba(23,58,52,0.06)", border: "1px solid rgba(23,58,52,0.1)" }}>
+        <div className="flex rounded-xl p-1 mb-6" style={{ background: "rgba(35,124,157,0.06)", border: "1px solid rgba(35,124,157,0.1)" }}>
           {(["store", "admin"] as const).map(m => (
             <button key={m} onClick={() => { setMode(m); setErr(""); }}
               className="flex-1 py-2 rounded-lg text-sm font-bold transition-all duration-200"
-              style={{ background: mode === m ? "#173A34" : "transparent", color: mode === m ? "#C8A45C" : "#666" }}>
+              style={{ background: mode === m ? "#237c9d" : "transparent", color: mode === m ? "#ffffff" : "#666" }}>
               {m === "store" ? "المتجر" : "المدير العام"}
             </button>
           ))}
@@ -441,7 +441,7 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
               boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
               fontFamily: "'Cairo',sans-serif",
             }}
-            onFocus={e => (e.target.style.borderColor = "#173A34")}
+            onFocus={e => (e.target.style.borderColor = "#237c9d")}
             onBlur={e => (e.target.style.borderColor = err && !email ? "#ef4444" : "#E7E7E7")}
           />
           <div className="absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none" style={{ color: "#bbb" }}>
@@ -467,7 +467,7 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
               boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
               fontFamily: "'Cairo',sans-serif",
             }}
-            onFocus={e => (e.target.style.borderColor = "#173A34")}
+            onFocus={e => (e.target.style.borderColor = "#237c9d")}
             onBlur={e => (e.target.style.borderColor = err && !pass ? "#ef4444" : "#E7E7E7")}
           />
           <div className="absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none" style={{ color: "#bbb" }}>
@@ -485,8 +485,8 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
       <div className="flex items-center gap-2 mb-6">
         <button type="button" onClick={() => setRememberMe(s => !s)}
           className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 transition-all duration-200"
-          style={{ background: rememberMe ? "#173A34" : "#fff", border: `1.5px solid ${rememberMe ? "#173A34" : "#ddd"}` }}>
-          {rememberMe && <svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 4l3 3 6-6" stroke="#C8A45C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+          style={{ background: rememberMe ? "#237c9d" : "#fff", border: `1.5px solid ${rememberMe ? "#237c9d" : "#ddd"}` }}>
+          {rememberMe && <svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 4l3 3 6-6" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
         </button>
         <span className="text-xs" style={{ color: "#666" }}>تذكّرني في هذا الجهاز</span>
       </div>
@@ -507,22 +507,22 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
       <button onClick={doLogin} disabled={loading}
         className="w-full rounded-xl font-bold text-base transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
         style={{
-          background: loading ? "#2a5549" : "#173A34",
-          color: "#C8A45C", padding: "14px 0",
-          boxShadow: "0 4px 20px rgba(23,58,52,0.28)",
+          background: loading ? "#439fc0" : "#237c9d",
+          color: "#ffffff", padding: "14px 0",
+          boxShadow: "0 4px 20px rgba(35,124,157,0.28)",
           letterSpacing: "0.03em",
         }}
-        onMouseEnter={e => { if (!loading) { (e.currentTarget as HTMLButtonElement).style.background = "#C8A45C"; (e.currentTarget as HTMLButtonElement).style.color = "#173A34"; (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 24px rgba(200,164,92,0.35)"; } }}
-        onMouseLeave={e => { if (!loading) { (e.currentTarget as HTMLButtonElement).style.background = "#173A34"; (e.currentTarget as HTMLButtonElement).style.color = "#C8A45C"; (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 20px rgba(23,58,52,0.28)"; } }}>
+        onMouseEnter={e => { if (!loading) { (e.currentTarget as HTMLButtonElement).style.background = "#43afd0"; (e.currentTarget as HTMLButtonElement).style.color = "#ffffff"; (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 24px rgba(67,175,208,0.35)"; } }}
+        onMouseLeave={e => { if (!loading) { (e.currentTarget as HTMLButtonElement).style.background = "#237c9d"; (e.currentTarget as HTMLButtonElement).style.color = "#ffffff"; (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 20px rgba(35,124,157,0.28)"; } }}>
         {loading
-          ? <><div className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: "rgba(200,164,92,0.3)", borderTopColor: "#C8A45C" }} /><span>جارٍ التحقق...</span></>
+          ? <><div className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: "rgba(67,175,208,0.3)", borderTopColor: "#ffffff" }} /><span>جارٍ التحقق...</span></>
           : <span>تسجيل الدخول</span>}
       </button>
 
       {/* Support & version */}
       <div className="flex items-center justify-between mt-6 pt-5" style={{ borderTop: "1px solid #F0EEEA" }}>
         <button className="flex items-center gap-1.5 text-xs transition-colors" style={{ color: "#999" }}
-          onMouseEnter={e => (e.currentTarget.style.color = "#173A34")}
+          onMouseEnter={e => (e.currentTarget.style.color = "#237c9d")}
           onMouseLeave={e => (e.currentTarget.style.color = "#999")}>
           <Headphones size={14} /><span>الدعم الفني</span>
         </button>
@@ -534,16 +534,16 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
   // ── Login Transition Overlay ───────────────────────────────────────────────
   if (entering) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: "#173A34" }}>
+      <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: "#237c9d" }}>
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
           className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: "rgba(200,164,92,0.12)", border: "1.5px solid rgba(200,164,92,0.3)" }}>
-            <Store size={30} color="#C8A45C" />
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: "rgba(67,175,208,0.12)", border: "1.5px solid rgba(67,175,208,0.3)" }}>
+            <Store size={30} color="#ffffff" />
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 border-2 rounded-full animate-spin" style={{ borderColor: "rgba(200,164,92,0.25)", borderTopColor: "#C8A45C" }} />
-            <span className="text-sm font-semibold" style={{ color: "rgba(200,164,92,0.7)" }}>جارٍ التحميل...</span>
+            <div className="w-5 h-5 border-2 rounded-full animate-spin" style={{ borderColor: "rgba(67,175,208,0.25)", borderTopColor: "#ffffff" }} />
+            <span className="text-sm font-semibold" style={{ color: "rgba(67,175,208,0.7)" }}>جارٍ التحميل...</span>
           </div>
         </motion.div>
       </div>
@@ -555,10 +555,10 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
     // Show login form directly if requested
     if (showLoginForm) {
       return (
-        <div dir="rtl" className="min-h-dvh flex flex-col" style={{ background: "#F7F5F2", fontFamily: "'Cairo',sans-serif" }}>
+        <div dir="rtl" className="min-h-dvh flex flex-col" style={{ background: "#e8f3fb", fontFamily: "'Cairo',sans-serif" }}>
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-safe-top pt-6 pb-4">
-            <button onClick={() => setShowLoginForm(false)} className="flex items-center gap-1 text-sm" style={{ color: "#173A34" }}>
+            <button onClick={() => setShowLoginForm(false)} className="flex items-center gap-1 text-sm" style={{ color: "#237c9d" }}>
               <ChevronRight size={18} />
               <span className="font-semibold">رجوع</span>
             </button>
@@ -577,13 +577,13 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
     // Onboarding slides
     const currentSlide = SLIDES[slide];
     return (
-      <div dir="rtl" className="fixed inset-0 flex flex-col overflow-hidden" style={{ fontFamily: "'Cairo',sans-serif", background: "#173A34" }}>
+      <div dir="rtl" className="fixed inset-0 flex flex-col overflow-hidden" style={{ fontFamily: "'Cairo',sans-serif", background: "#237c9d" }}>
         <AnimatePresence mode="wait">
           <motion.div key={slide} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 30 }}
             transition={{ duration: 0.35 }}
             className="flex-1 flex flex-col items-center justify-center px-8 text-center">
             <div className="w-28 h-28 rounded-3xl flex items-center justify-center mb-10"
-              style={{ background: `rgba(${slide === 1 ? "74,222,128" : "200,164,92"},0.12)`, border: `1.5px solid rgba(${slide === 1 ? "74,222,128" : "200,164,92"},0.25)` }}>
+              style={{ background: `rgba(${slide === 1 ? "74,222,128" : "67,175,208"},0.12)`, border: `1.5px solid rgba(${slide === 1 ? "74,222,128" : "67,175,208"},0.25)` }}>
               <currentSlide.Icon size={52} color={currentSlide.accent} />
             </div>
             <h1 className="text-2xl font-black leading-tight mb-4" style={{ color: "#fff" }}>{currentSlide.title}</h1>
@@ -598,7 +598,7 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
             {SLIDES.map((_, i) => (
               <button key={i} onClick={() => setSlide(i)}
                 className="transition-all duration-300 rounded-full"
-                style={{ width: i === slide ? 24 : 8, height: 8, background: i === slide ? "#C8A45C" : "rgba(255,255,255,0.25)" }} />
+                style={{ width: i === slide ? 24 : 8, height: 8, background: i === slide ? "#ffffff" : "rgba(255,255,255,0.25)" }} />
             ))}
           </div>
 
@@ -607,14 +607,14 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
               <button onClick={() => setShowLoginForm(true)} className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.4)" }}>تخطّي</button>
               <button onClick={() => setSlide(s => s + 1)}
                 className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-4 font-bold text-base transition-all"
-                style={{ background: "#C8A45C", color: "#173A34" }}>
+                style={{ background: "#ffffff", color: "#237c9d" }}>
                 <span>التالي</span><ChevronLeft size={18} />
               </button>
             </div>
           ) : (
             <button onClick={() => setShowLoginForm(true)}
               className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 font-bold text-base"
-              style={{ background: "#C8A45C", color: "#173A34" }}>
+              style={{ background: "#ffffff", color: "#237c9d" }}>
               <span>ابدأ الآن</span><ChevronLeft size={18} />
             </button>
           )}
@@ -628,17 +628,17 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
     <div dir="rtl" className="fixed inset-0 overflow-hidden" style={{ fontFamily: "'Cairo',sans-serif" }}>
 
       {/* ── Full-screen green background ───────────────────────────────────── */}
-      <div className="absolute inset-0 flex flex-col overflow-hidden" style={{ background: "linear-gradient(160deg,#0d2620 0%,#173A34 55%,#1a4840 100%)" }}>
+      <div className="absolute inset-0 flex flex-col overflow-hidden" style={{ background: "linear-gradient(160deg,#155d7b 0%,#237c9d 55%,#43afd0 100%)" }}>
         {/* Subtle grid texture */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.04]"
-          style={{ backgroundImage: "linear-gradient(rgba(200,164,92,1) 1px,transparent 1px),linear-gradient(90deg,rgba(200,164,92,1) 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
+          style={{ backgroundImage: "linear-gradient(rgba(67,175,208,1) 1px,transparent 1px),linear-gradient(90deg,rgba(67,175,208,1) 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
         {/* Radial glow center-left */}
-        <div className="absolute pointer-events-none" style={{ top: "20%", right: "40%", width: 520, height: 520, background: "radial-gradient(circle,rgba(200,164,92,0.07) 0%,transparent 70%)" }} />
+        <div className="absolute pointer-events-none" style={{ top: "20%", right: "40%", width: 520, height: 520, background: "radial-gradient(circle,rgba(67,175,208,0.07) 0%,transparent 70%)" }} />
 
         {/* Top brand bar */}
         <div className="relative z-10 flex items-center gap-3 px-10 pt-8">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(200,164,92,0.12)", border: "1px solid rgba(200,164,92,0.25)" }}>
-            <Store size={18} color="#C8A45C" />
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(67,175,208,0.12)", border: "1px solid rgba(67,175,208,0.25)" }}>
+            <Store size={18} color="#ffffff" />
           </div>
           <span className="font-black text-base tracking-tight" style={{ color: "#fff" }}>{platformName}</span>
           <div className="mr-auto flex items-center gap-1.5 rounded-full px-3 py-1" style={{ background: "rgba(74,222,128,0.1)", border: "1px solid rgba(74,222,128,0.2)" }}>
@@ -655,7 +655,7 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
             className="font-black leading-tight mb-4"
             style={{ color: "#fff", fontSize: "clamp(26px,2.8vw,38px)", lineHeight: 1.3 }}>
             تحكم بأعمالك<br />
-            <span style={{ color: "#C8A45C" }}>بذكاء واحتراف</span>
+            <span style={{ color: "#ffffff" }}>بذكاء واحتراف</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
@@ -684,7 +684,7 @@ function LuxuryLoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store"
                 transition={{ duration: 0.4, delay: 0.7 + i * 0.05 }}
                 className="flex items-center gap-1.5 rounded-full px-3 py-1.5"
                 style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                <Icon size={11} color="rgba(200,164,92,0.75)" />
+                <Icon size={11} color="rgba(67,175,208,0.75)" />
                 <span className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.65)" }}>{label}</span>
               </motion.div>
             ))}
