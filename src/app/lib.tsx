@@ -52,11 +52,13 @@ export const apiResetEmployeePass = (storeId: string, userId: string, password: 
 
 // Simple cache for useApiCached
 const _cache: Record<string, { data: unknown; ts: number }> = {};
+const _inflight = new Map<string, Promise<unknown>>();
+const _invalidated = new Set<string>();
 const cacheKeyFor = (path: string, token = getToken()) => `${path}::${token || "anonymous"}`;
 export function getCacheAge(path: string): number { const c = _cache[cacheKeyFor(path)]; return c ? Date.now() - c.ts : Infinity; }
 export function invalidateCache(path: string) {
   // Invalidate every session-specific copy of this endpoint, not just one store's cache.
-  for (const key of Object.keys(_cache)) if (key === path || key.startsWith(`${path}::`)) delete _cache[key];
+  for (const key of Object.keys(_cache)) if (key === path || key.startsWith(`${path}::`)) { _invalidated.add(key); _cache[key].ts = 0; }
 }
 
 export function useApi<T>(path: string, initial: T): { data: T; loading: boolean; error: string; refresh: () => void } {
@@ -96,11 +98,19 @@ export function useApiCached<T>(path: string, initial: T, ttlMs = 60_000): { dat
       setError("");
       return;
     }
-    setLoading(true);
+    setLoading(!cached);
     setError("");
     try {
-      // The API scopes records using the authenticated JWT; each session gets its own cache.
-      const res = await apiFetch(path, {}, token);
+      let pending = _inflight.get(key);
+      if (!pending || _invalidated.has(key)) {
+        _invalidated.delete(key);
+        const request = apiFetch(path, {}, token);
+        pending = request;
+        _inflight.set(key, request);
+        void request.then(() => { if (_inflight.get(key) === request) _inflight.delete(key); }, () => { if (_inflight.get(key) === request) _inflight.delete(key); });
+      }
+      const res = await pending;
+      if (getToken() !== token || _invalidated.has(key) || (_inflight.has(key) && _inflight.get(key) !== pending)) return;
       _cache[key] = { data: res, ts: Date.now() };
       setData(res as T);
     } catch (e) {
@@ -119,7 +129,7 @@ export function useApiCached<T>(path: string, initial: T, ttlMs = 60_000): { dat
     const refreshWhenActive = () => {
       if (document.visibilityState !== "visible") return;
       const now = Date.now();
-      if (now - lastFocusRefresh.current < 1500) return;
+      if (now - lastFocusRefresh.current < 1500 || getCacheAge(path) < 15000) return;
       lastFocusRefresh.current = now;
       void load(true);
     };
@@ -129,7 +139,7 @@ export function useApiCached<T>(path: string, initial: T, ttlMs = 60_000): { dat
       window.removeEventListener("focus", refreshWhenActive);
       document.removeEventListener("visibilitychange", refreshWhenActive);
     };
-  }, [load]);
+  }, [load, path]);
 
   const refresh = useCallback(() => load(true), [load]);
   return { data, loading, error, refresh };
