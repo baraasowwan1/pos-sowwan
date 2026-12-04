@@ -792,7 +792,7 @@ function POSTerm({ store }: { store: StoreData }) {
 
   // منتجات POS — من Backend مع fallback إلى IndexedDB عند انقطاع الاتصال
   const { data: prodsApiRaw, refresh: refreshPosProds } = useApiCached<unknown[]>("/products", []);
-  const [allProds, setAllProds] = useState<Product[]>([]);
+  const [allProds, setAllProds] = useState<Product[]>(() => normList<Product>(prodsApiRaw));
   useEffect(() => {
     const prods = normList<Product>(prodsApiRaw);
     if (prods.length > 0) {
@@ -914,7 +914,7 @@ function POSTerm({ store }: { store: StoreData }) {
   const toggleFav = (id: string) => setFavorites(prev => prev.includes(id) ? prev.filter(x=>x!==id) : [id,...prev].slice(0,50));
   const [posTab, setPosTab] = useLS<"all"|"fav"|"recent">(sk(sid,"pos_tab"), "all");
   // Start in checkout mode: keep the catalog empty until the cashier searches or chooses a filter.
-  const [showCatalog, setShowCatalog] = useState(false);
+  const [showCatalog, setShowCatalog] = useState(true);
   const [showPay, setShowPay] = useState(false);
   const [ok, setOk] = useState(false);
   // Customer selection
@@ -941,7 +941,7 @@ function POSTerm({ store }: { store: StoreData }) {
   const [scannerMode, setScannerMode] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
-  const DISPLAY_LIMIT = 60;
+  const DISPLAY_LIMIT = 48;
   const [displayCount, setDisplayCount] = useState(DISPLAY_LIMIT);
 
   // يقرأ إعداد الطابعة من إعدادات المتجر
@@ -999,7 +999,7 @@ function POSTerm({ store }: { store: StoreData }) {
         : sortedProds;
     return tabFiltered.filter(p =>
       (!q || p.nameAr.includes(q) || (p.barcode || "").includes(q) || (p.sku || "").toLowerCase().includes(q.toLowerCase())) &&
-      (cat === "الكل" || p.category === cat)
+      (!cat || cat === "الكل" || p.category === cat)
     );
   }, [sortedProds, q, cat, posTab, favorites, recentIds, showCatalog]);
 
@@ -1011,13 +1011,17 @@ function POSTerm({ store }: { store: StoreData }) {
     const sentinel = loadMoreRef.current;
     if (!sentinel) return;
     const observer = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting) setDisplayCount(c => Math.min(c + DISPLAY_LIMIT, prods.length));
+      if (entries[0].isIntersecting) setDisplayCount(c => Math.min(c + DISPLAY_LIMIT, prods.length, 240));
     }, { threshold: 0.1 });
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [prods.length]);
 
-  const displayedProds = prods.slice(0, displayCount);
+  const [catalogPage, setCatalogPage] = useState(0);
+  useEffect(() => setCatalogPage(0), [q, cat, posTab]);
+  const catalogPageCount = Math.max(1, Math.ceil(prods.length / 240));
+  const activeCatalogPage = Math.min(catalogPage, catalogPageCount - 1);
+  const displayedProds = prods.slice(activeCatalogPage * 240, activeCatalogPage * 240 + displayCount);
 
   // Barcode scanner: detect Enter key → instant add to cart (supports barcodes[] array)
   const handleSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -1873,6 +1877,7 @@ ${filtered.length > 0 ? `
             </div>
           )}
           <div ref={loadMoreRef} className="h-4" />
+          {catalogPageCount > 1 && <div className="flex items-center justify-center gap-3 p-2"><button className="rounded-lg border bg-white px-3 py-2 disabled:opacity-40" disabled={activeCatalogPage === 0} onClick={() => {setCatalogPage(activeCatalogPage - 1); setDisplayCount(240);}}>السابق</button><span className="text-xs">{activeCatalogPage + 1} / {catalogPageCount}</span><button className="rounded-lg border bg-white px-3 py-2 disabled:opacity-40" disabled={activeCatalogPage + 1 >= catalogPageCount} onClick={() => {setCatalogPage(activeCatalogPage + 1); setDisplayCount(240);}}>التالي</button></div>}
         </div>) : (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" style={{background:"#F7F8FC"}}>
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style={{background:"#E1E6FF",color:"#237c9d"}}><Scan size={30} /></div>
