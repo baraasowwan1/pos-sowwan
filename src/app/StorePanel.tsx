@@ -864,7 +864,7 @@ function POSTerm({ store }: { store: StoreData }) {
   const [holds, setHolds] = useLS<CartItem[][]>(sk(sid,"pos_holds"), []); // الطلبات المعلقة
   const [q, setQ] = useState("");
   // Manual product entry (when barcode not found)
-  const [manualEntry, setManualEntry] = useState<{ barcode: string } | null>(null);
+  const [manualEntry, setManualEntry] = useState<{ barcode: string; miscellaneous?: boolean } | null>(null);
   const [manualForm, setManualForm] = useState({ nameAr: "", sellPrice: "", qty: "1" });
   const [cat, setCat] = useState("الكل");
   const [drawerAuto, setDrawerAuto] = useLS<boolean>(sk(sid,"pos_drawer_auto"), false);
@@ -1469,6 +1469,7 @@ ${filtered.length > 0 ? `
         <div className="pos-command-meta">
           <span className={`pos-connection-pill ${isOnline ? "is-online" : "is-offline"}`}><i />{isOnline ? "متصل بالنظام" : "وضع دون اتصال"}</span>
           <span className="pos-product-count"><Package size={15}/>{prods.length} منتج متاح</span>
+          <button type="button" onClick={() => { setManualEntry({barcode:"", miscellaneous:true}); setManualForm({nameAr:"متفرقات",sellPrice:"",qty:"1"}); }} className="pos-new-search" style={{minHeight:44,background:"#237c9d",color:"#fff"}}><Plus size={18}/> متفرقات</button>
           <button onClick={() => { setShowCatalog(true); setQ(""); setCat("الكل"); setPosTab("all"); searchRef.current?.focus(); }} className="pos-new-search"><Search size={15}/> بحث جديد <kbd>⌕</kbd></button>
         </div>
       </header>
@@ -1595,8 +1596,8 @@ ${filtered.length > 0 ? `
                         <input key={`${item.product.id}-price-${item.product.sellPrice}`} type="number" min="0" step="0.001" inputMode="decimal"
                           aria-label={`سعر ${item.product.nameAr}`} defaultValue={item.product.sellPrice}
                           onBlur={e => setItemPrice(item.product.id, e.target.value)}
-                          className="w-full h-7 text-left text-sm font-black rounded-md border !border-slate-200 !bg-white px-1 focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
-                          title="تعديل سعر الصنف اليدوي" />
+                          className="w-full h-10 text-left text-sm font-black rounded-md border !border-slate-200 !bg-white px-1 focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
+                          title="اضغط لتعديل السعر" />
                       ) : (
                         <p className="text-sm font-black">{item.product.sellPrice.toFixed(3)}</p>
                       )}
@@ -2367,22 +2368,22 @@ ${filtered.length > 0 ? `
 
       {/* ── Manual Product Entry Modal — shown when barcode not in system ── */}
       {manualEntry && (
-        <Modal title={manualEntry.barcode ? "منتج غير مُعرَّف في النظام" : "إضافة منتج يدوي"} sub={manualEntry.barcode ? `باركود: ${manualEntry.barcode} — أدخل التفاصيل للبيع المؤقت` : "أدخل اسم المنتج وسعره والكمية، حتى لو لم يكن مسجلاً ضمن المنتجات"} onClose={() => setManualEntry(null)} size="sm">
+        <Modal title={manualEntry.miscellaneous ? "بيع متفرقات" : manualEntry.barcode ? "منتج غير مُعرَّف في النظام" : "إضافة منتج يدوي"} sub={manualEntry.barcode ? `باركود: ${manualEntry.barcode} — أدخل التفاصيل للبيع المؤقت` : "أدخل اسم المنتج وسعره والكمية، حتى لو لم يكن مسجلاً ضمن المنتجات"} onClose={() => setManualEntry(null)} size="sm">
           <div className="space-y-4">
             <div className="p-3 bg-orange-50 border border-orange-200 rounded-xl text-xs text-orange-700 flex gap-2">
               <AlertCircle size={13} className="shrink-0 mt-0.5"/>
               <span>{manualEntry.barcode ? "الباركود غير مسجل. أدخل الاسم والسعر، ثم اختر الإضافة المؤقتة أو الحفظ الدائم." : "يمكنك إضافة أي صنف يدويًا للفاتورة فقط، أو حفظه ضمن المنتجات لاستخدامه لاحقًا."}</span>
             </div>
-            <F label="اسم المنتج" req><TInput value={manualForm.nameAr} onChange={v => setManualForm(f => ({...f, nameAr: v}))} placeholder="اسم المنتج..." autoFocus /></F>
+            <F label={manualEntry.miscellaneous ? "اسم الصنف (اختياري)" : "اسم المنتج"} req={!manualEntry.miscellaneous}><TInput value={manualForm.nameAr} onChange={v => setManualForm(f => ({...f, nameAr: v}))} placeholder="اسم المنتج..." autoFocus /></F>
             <F label="سعر البيع (JOD)" req><TInput value={manualForm.sellPrice} onChange={v => setManualForm(f => ({...f, sellPrice: v}))} type="number" placeholder="0.000" /></F>
             <F label="الكمية في الفاتورة"><TInput value={manualForm.qty} onChange={v => setManualForm(f => ({...f, qty: v}))} type="number" placeholder="1" /></F>
             <div className="flex flex-col gap-2">
-              <Btn disabled={!manualForm.nameAr.trim() || !manualForm.sellPrice || !(parseFloat(manualForm.sellPrice) >= 0) || !(parseInt(manualForm.qty) > 0)}
+              <Btn disabled={(!manualEntry.miscellaneous && !manualForm.nameAr.trim()) || !manualForm.sellPrice || !(parseFloat(manualForm.sellPrice) >= 0) || !(parseInt(manualForm.qty) > 0)}
                 onClick={() => {
                   const qty = Math.max(1, parseInt(manualForm.qty) || 1);
                   const tempProduct: Product = {
-                    id: `manual_${Date.now()}`,
-                    nameAr: manualForm.nameAr.trim(), nameEn: manualForm.nameAr.trim(),
+                    id: `manual_${crypto.randomUUID()}`,
+                    nameAr: manualForm.nameAr.trim() || "متفرقات", nameEn: manualForm.nameAr.trim() || "Miscellaneous",
                     barcode: manualEntry.barcode, barcodes: [],
                     sku: "", category: "يدوي", costPrice: 0,
                     sellPrice: parseFloat(manualForm.sellPrice) || 0,
@@ -2397,13 +2398,13 @@ ${filtered.length > 0 ? `
                   setManualEntry(null);
                   showToast(`تمت إضافة "${tempProduct.nameAr}" للفاتورة مؤقتاً دون حفظه`, "success");
                 }}
-                icon={<Plus size={13}/>}>إضافة مؤقتة للفاتورة فقط</Btn>
-              <Btn disabled={!manualForm.nameAr.trim() || !manualForm.sellPrice || !(parseFloat(manualForm.sellPrice) >= 0) || !(parseInt(manualForm.qty) > 0)}
+                icon={<Plus size={13}/>}>{manualEntry.miscellaneous ? "إضافة للفاتورة" : "إضافة مؤقتة للفاتورة فقط"}</Btn>
+              {!manualEntry.miscellaneous && (<Btn disabled={(!manualEntry.miscellaneous && !manualForm.nameAr.trim()) || !manualForm.sellPrice || !(parseFloat(manualForm.sellPrice) >= 0) || !(parseInt(manualForm.qty) > 0)}
                 onClick={async () => {
                   const qty = Math.max(1, parseInt(manualForm.qty) || 1);
                   const price = parseFloat(manualForm.sellPrice);
                   const payload = {
-                    nameAr: manualForm.nameAr.trim(), nameEn: manualForm.nameAr.trim(),
+                    nameAr: manualForm.nameAr.trim() || "متفرقات", nameEn: manualForm.nameAr.trim() || "Miscellaneous",
                     barcode: manualEntry.barcode, barcodes: [],
                     sku: "", category: "يدوي", costPrice: 0,
                     sellPrice: price, stock: qty, minStock: 0,
@@ -2427,7 +2428,7 @@ ${filtered.length > 0 ? `
                     showToast((err as {message?:string})?.message || "تعذر حفظ المنتج. تحقق من الصلاحيات والاتصال.", "error");
                   }
                 }}
-                icon={<Check size={13}/>}>حفظ دائم وإضافة للفاتورة</Btn>
+                icon={<Check size={13}/>}>حفظ دائم وإضافة للفاتورة</Btn>)}
               <div className="flex justify-end pt-1"><Btn v="secondary" onClick={() => setManualEntry(null)}>إلغاء</Btn></div>
             </div>
           </div>
