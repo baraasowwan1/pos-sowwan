@@ -1,15 +1,30 @@
 {
-  "name": "@figma/my-make-file",
+  "name": "sowwan-pos",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "build": "node scripts/build-mobile.mjs && vite build",
+    "test:offline": "node --test tests/*.test.cjs",
+    "desktop:dev": "electron .",
+    "desktop:build": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "test:desktop": "node scripts/desktop-smoke.cjs",
+    "android:prepare": "npm run build && cap sync android && node scripts/configure-android.mjs",
+    "test:mobile": "node scripts/build-mobile.mjs && node --test tests/mobile.test.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@mui/material": "7.3.5",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
     "@popperjs/core": "2.11.8",
     "@radix-ui/react-accordion": "1.2.3",
     "@radix-ui/react-alert-dialog": "1.1.6",
@@ -37,6 +52,8 @@
     "@radix-ui/react-toggle": "1.1.2",
     "@radix-ui/react-toggle-group": "1.1.2",
     "@radix-ui/react-tooltip": "1.1.8",
+    "bcryptjs": "^2.4.3",
+    "buffer": "^6.0.3",
     "canvas-confetti": "1.9.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -58,13 +75,19 @@
     "react-slick": "0.31.0",
     "recharts": "2.15.2",
     "sonner": "2.0.3",
+    "sql.js": "^1.17.0",
     "tailwind-merge": "3.2.0",
     "tw-animate-css": "1.3.8",
     "vaul": "1.1.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "@rollup/wasm-node": "^4.70.0",
     "@tailwindcss/vite": "4.1.12",
     "@vitejs/plugin-react": "4.7.0",
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.65.2",
     "tailwindcss": "4.1.12",
     "vite": "6.3.5"
   },
@@ -84,5 +107,11 @@
     "overrides": {
       "vite": "6.3.5"
     }
+  },
+  "description": "Sowwan POS offline preview",
+  "author": "Sowwan",
+  "main": "desktop/main.cjs",
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.59.0"
   }
 }

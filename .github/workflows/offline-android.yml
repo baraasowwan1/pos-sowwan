@@ -1,0 +1,49 @@
+name: Offline Android preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:offline
+      - run: npm run test:mobile
+      - run: npm run android:prepare
+      - name: Require persistent release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo 'Configure persistent Android signing secrets before building a release.'; exit 1; }
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sowwan-release.keystore"
+      - name: Build signed APK
+        working-directory: android
+        env:
+          SOWWAN_RELEASE_STORE_FILE: ${{ runner.temp }}/sowwan-release.keystore
+          SOWWAN_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          SOWWAN_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SOWWAN_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+      - run: mkdir -p release && cp android/app/build/outputs/apk/release/app-release.apk release/Sowwan-POS.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sowwan-Android-preview-${{ github.sha }}
+          path: release/Sowwan-POS.apk
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sowwan-release.keystore"

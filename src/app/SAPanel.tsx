@@ -20,6 +20,7 @@ import {
 import { apiFetch, getToken, useLS, norm, jod, dateAr, showToast, apiCreateStore, apiGetStores, apiUpdateStore, apiDeleteStore, apiResetPass, apiResetEmployeePass, SBadge, KPI, Modal, F, TInput, SInput, Btn, Hdr, Empty, Toggle, PLANS, CAT, ST, weekData, monthData, hourData, STORES, useDarkMode, DEFAULT_SIDEBAR } from "./lib";
 import type { SidebarFeatures } from "./lib";
 import type { StoreData, Plan, StoreCategory } from "./lib";
+import OfflineLicensePanel from './OfflineLicensePanel';
 
 const SA_NAV = [
   { id: "dashboard",    label: "لوحة التحكم",    icon: <LayoutDashboard size={17} /> },
@@ -682,7 +683,7 @@ function SAStores() {
   const [renewMonths, setRenewMonths] = useState("1");
   const [deleteConfirm, setDeleteConfirm] = useState<StoreData | null>(null);
   const [exportData,    setExportData]    = useState<StoreData | null>(null);  // ← كان ناقصاً
-  const [nf, setNf] = useState({ nameAr: "", nameEn: "", category: "supermarket" as StoreCategory, owner: "", email: "", phone: "", city: "", plan: "الاحترافي", taxNo: "", sidebarFeatures: { ...DEFAULT_SIDEBAR } });
+  const [nf, setNf] = useState({ nameAr: "", nameEn: "", category: "supermarket" as StoreCategory, owner: "", email: "", phone: "", city: "", plan: "الاحترافي", taxNo: "", operatingMode: "online" as "online" | "offline" | "hybrid", sidebarFeatures: { ...DEFAULT_SIDEBAR } });
   const toggleSidebarFeature = (key: keyof typeof DEFAULT_SIDEBAR) =>
     setNf(f => ({ ...f, sidebarFeatures: { ...f.sidebarFeatures, [key]: !f.sidebarFeatures[key] } }));
   // Dynamic plans fetched from API — overrides hardcoded PLANS constant
@@ -766,7 +767,7 @@ function SAStores() {
       setShowNew(false);
       setCreateError("");
       setCreds({ email: nf.email, pass: storeData.generatedPassword || "" });
-      setNf({ nameAr: "", nameEn: "", category: "supermarket", owner: "", email: "", phone: "", city: "", plan: "الاحترافي", taxNo: "", sidebarFeatures: { ...DEFAULT_SIDEBAR } });
+      setNf({ nameAr: "", nameEn: "", category: "supermarket", owner: "", email: "", phone: "", city: "", plan: "الاحترافي", taxNo: "", operatingMode: "online" as "online" | "offline" | "hybrid", sidebarFeatures: { ...DEFAULT_SIDEBAR } });
       showToast(`تم إنشاء متجر "${nf.nameAr}" وحفظه في قاعدة البيانات ✅`);
     } catch (err) {
       const msg = (err as { error?: string })?.error || (err instanceof Error ? err.message : "فشل الاتصال بالخادم — تأكد من تشغيل الـ Backend وأعد المحاولة");
@@ -784,7 +785,7 @@ function SAStores() {
         nameAr: editStore.nameAr, nameEn: editStore.nameEn, owner: editStore.owner,
         phone: editStore.phone, city: editStore.city, plan: editStore.plan,
         status: editStore.status, expiresAt: editStore.expiresAt, taxNo: editStore.taxNo,
-        sidebarFeatures: editStore.sidebarFeatures,
+        sidebarFeatures: editStore.sidebarFeatures, operatingMode: editStore.operatingMode || "online",
       }) as StoreData & { _id?: string };
       const updated = { ...editStore, ...saved, id: editStore.id };
       setStores(p => p.map(s => s.id === editStore.id ? updated : s));
@@ -1021,6 +1022,7 @@ function SAStores() {
       {showNew && (
         <Modal title="إنشاء متجر جديد" sub="سيتم توليد كلمة مرور فريدة آمنة تلقائياً" onClose={() => setShowNew(false)} size="lg">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <F label="وضع التشغيل"><SInput value={nf.operatingMode} onChange={v => setNf({ ...nf, operatingMode: v as "online" | "offline" | "hybrid" })} options={[{ value: "online", label: "Online — سحابي" }, { value: "offline", label: "Offline — محلي" }, { value: "hybrid", label: "Hybrid — هجين" }]} /></F>
             <F label="اسم المتجر بالعربية" req><TInput value={nf.nameAr} onChange={v => setNf({ ...nf, nameAr: v })} placeholder="سوبرماركت الأمل" /></F>
             <F label="الاسم بالإنجليزية"><TInput value={nf.nameEn} onChange={v => setNf({ ...nf, nameEn: v })} placeholder="Al-Amal Supermarket" /></F>
             <F label="اسم المالك" req><TInput value={nf.owner} onChange={v => setNf({ ...nf, owner: v })} placeholder="محمد عبدالله" icon={<User size={13} />} /></F>
@@ -1104,6 +1106,7 @@ function SAStores() {
       {editStore && (
         <Modal title={`تعديل: ${editStore.nameAr}`} sub="تعديل بيانات المتجر — البريد الإلكتروني لا يمكن تغييره" onClose={() => setEditStore(null)} size="lg">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <F label="وضع التشغيل"><SInput value={editStore.operatingMode || "online"} onChange={v => setEditStore({ ...editStore, operatingMode: v as "online" | "offline" | "hybrid" })} options={[{ value: "online", label: "Online — سحابي" }, { value: "offline", label: "Offline — محلي" }, { value: "hybrid", label: "Hybrid — هجين" }]} /></F>
             <F label="اسم المتجر بالعربية" req><TInput value={editStore.nameAr} onChange={v => setEditStore({...editStore, nameAr: v})} /></F>
             <F label="الاسم بالإنجليزية"><TInput value={editStore.nameEn} onChange={v => setEditStore({...editStore, nameEn: v})} /></F>
             <F label="اسم المالك" req><TInput value={editStore.owner} onChange={v => setEditStore({...editStore, owner: v})} icon={<User size={13}/>} /></F>
@@ -1116,6 +1119,7 @@ function SAStores() {
             <F label="تاريخ انتهاء الاشتراك"><TInput value={editStore.expiresAt} onChange={v => setEditStore({...editStore, expiresAt: v})} type="date" /></F>
             <F label="الرقم الضريبي"><TInput value={editStore.taxNo || ""} onChange={v => setEditStore({...editStore, taxNo: v})} placeholder="JO-XXXXXXXX" icon={<Hash size={13}/>} /></F>
           </div>
+          {editStore.operatingMode !== "online" && editStore.operatingMode && <OfflineLicensePanel storeId={editStore.id} />}
           {/* ── Edit Store Sidebar Features ── */}
           <div className="mt-4 border border-border rounded-xl overflow-hidden">
             <div className="px-4 py-2.5 bg-muted/40 border-b border-border flex items-center gap-2">

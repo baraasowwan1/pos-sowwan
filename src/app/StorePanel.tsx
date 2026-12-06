@@ -1,3 +1,4 @@
+import { isNativeOffline } from './nativeBridge';
 // StorePanel — Store screens
 import { useState, useCallback, useRef, useEffect, useMemo, createContext, useContext } from "react";
 import {
@@ -203,7 +204,7 @@ function StoreLayout({ storeId, onLogout }: { storeId: string; onLogout: () => v
   const [storeMobileMenu, setStoreMobileMenu] = useState(false);
 
   // ── Offline detection ─────────────────────────────────────────────────────
-  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [isOnline, setIsOnline] = useState(() => isNativeOffline() || navigator.onLine);
   const [offlineSince, setOfflineSince] = useState<Date | null>(null);
   const [offlineQueue, setOfflineQueue] = useState<unknown[]>(() => {
     try { return JSON.parse(localStorage.getItem(`sowwanjo_offline_queue_${storeId}`) || "[]"); } catch { return []; }
@@ -217,7 +218,7 @@ function StoreLayout({ storeId, onLogout }: { storeId: string; onLogout: () => v
       showToast("🌐 عاد الاتصال بالإنترنت", "success");
     };
     const goOffline = () => {
-      setIsOnline(false);
+      setIsOnline(isNativeOffline());
       setOfflineSince(new Date());
       showToast("📵 انقطع الاتصال — النظام يعمل أوف لاين", "warning");
     };
@@ -807,7 +808,7 @@ function POSTerm({ store }: { store: StoreData }) {
           updatedAt: new Date().toISOString(), syncedAt: new Date().toISOString(),
         }))).catch(() => {});
       });
-    } else if (!navigator.onLine) {
+    } else if (!isNativeOffline() && !navigator.onLine) {
       // Offline fallback: load from IndexedDB
       import("./offlineDb").then(({ db }) => {
         db.products.where("storeId").equals(sid).filter(p => p.isActive).toArray().then(offlineProds => {
@@ -852,7 +853,7 @@ function POSTerm({ store }: { store: StoreData }) {
           createdAt: new Date().toISOString(), syncedAt: new Date().toISOString(),
         }))).catch(() => {});
       });
-    } else if (!navigator.onLine) {
+    } else if (!isNativeOffline() && !navigator.onLine) {
       import("./offlineDb").then(({ db }) => {
         db.customers.where("storeId").equals(sid).toArray().then(offlineCusts => {
           setPosCustomers(offlineCusts.map(c => ({ id: c.id, name: c.name, phone: c.phone || "", email: c.email })));
@@ -947,6 +948,7 @@ function POSTerm({ store }: { store: StoreData }) {
   // يقرأ إعداد الطابعة من إعدادات المتجر
   const paper = (() => { try { return localStorage.getItem(sk(sid,"sett_paper")) || "80mm"; } catch { return "80mm"; } })();
   const invNoRef = useRef(`INV-${new Date().getFullYear()}${String(Date.now()).slice(-6)}`);
+  const saleOperationRef = useRef(crypto.randomUUID());
   const invNo = invNoRef.current;
   // يقرأ نسبة الضريبة من إعدادات المتجر المحفوظة
   const savedTaxRate = (() => {
@@ -1141,6 +1143,7 @@ function POSTerm({ store }: { store: StoreData }) {
   }, paper);
 
   const doPay = async () => {
+    if (isNativeOffline() && (giftCard || coupon || pointsToRedeem || splitMode)) { showToast("هذه طريقة دفع غير متاحة في الإصدار المحلي التجريبي", "error"); return; }
     const saleItems = cart.map(i => {
       const lineTotal = i.product.sellPrice * i.qty * (1 - i.discount / 100);
       const itemTaxRate = i.product.taxRate !== undefined ? i.product.taxRate : TAX * 100;
@@ -1156,6 +1159,7 @@ function POSTerm({ store }: { store: StoreData }) {
       };
     });
     const salePayload = {
+      operationId: saleOperationRef.current, invoiceDiscountPct: disc,
       invoiceNo:    invNo,
       items:        saleItems,
       subtotal: sub, discountAmt: da + pointsDiscount + giftDiscount + couponDiscount, taxAmt: ta, total: finalTotal,
@@ -1173,7 +1177,7 @@ function POSTerm({ store }: { store: StoreData }) {
       customerId:   selectedCustomer?.id,
       customerName: selectedCustomer?.name || "عميل نقدي",
       customerPhone:selectedCustomer?.phone,
-      loyaltyPointsEarned:   pointsEarned || undefined,
+      loyaltyPointsEarned:   isNativeOffline() ? undefined : pointsEarned || undefined,
       loyaltyPointsRedeemed: pointsToRedeem || undefined,
       cashierName:  posUserName || undefined,
       cashierId:    posUserId !== "default" ? posUserId : undefined,
@@ -1196,7 +1200,7 @@ function POSTerm({ store }: { store: StoreData }) {
       } catch (err) {
         const e = err as { error?: string; message?: string; code?: string };
         const isNetworkError = !e.code && !e.error;
-        if (isNetworkError) {
+        if (isNetworkError && !isNativeOffline()) {
           // True network failure — save offline
           await saveOfflineSale(saleItems);
           queueOffline("/sales", salePayload);
@@ -1213,6 +1217,7 @@ function POSTerm({ store }: { store: StoreData }) {
     }
 
     setOk(true);
+    saleOperationRef.current = crypto.randomUUID();
     setRedeemPoints(false);
     setSplitMode(false);
     setSplitRows([{method:"cash",amount:""},{method:"cliq",amount:""}]);

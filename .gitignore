@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.tools/
+release/
+*.db
+*.db-*
+*.jks
+*.keystore
+*.pem
+.env*
+!.env.example
+android/.gradle/
+android/local.properties
+android/**/build/
+src/generated/
