@@ -516,3 +516,20 @@
 .cashier-table-terminal .pos-products-panel > div:first-child > div.flex.gap-2 {flex:1}
 .cashier-table-terminal .pos-cart-panel button:has(svg.lucide-credit-card) {background:linear-gradient(110deg,#0788df,#0756ad)!important;min-height:44px}
 @media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:flex!important;overflow:auto!important}.pos-terminal.cashier-table-terminal .pos-cart-panel {min-height:350px!important;flex:1 0 auto!important}.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {min-height:150px!important;max-height:45dvh!important}.cashier-table-terminal .pos-products-panel > div:first-child {flex-wrap:wrap}.cashier-table-terminal .pos-products-panel > div:first-child > div.flex.gap-2 {flex-basis:100%}}
+
+.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar {display:grid!important;gap:12px;padding:12px!important;background:var(--card)!important}
+.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar > div {display:grid!important;margin:0!important}
+.cashier-search-pair {grid-template-columns:1fr 1fr;gap:12px}
+.cashier-search-pair label {display:flex;align-items:center;gap:12px;border:1px solid #aabed0;border-radius:9px;padding:0 14px;min-width:0;color:var(--foreground);background:var(--card)}
+.cashier-search-pair label:focus-within {border:2px solid #087ee0}
+.cashier-search-pair input {width:100%;min-width:0;height:46px;background:transparent;color:var(--foreground);outline:none;font-size:15px}
+.cashier-reference-buttons {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cashier-reference-buttons button {display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--border);border-radius:8px;min-height:42px;font-size:14px;font-weight:700;color:var(--foreground);background:var(--muted)}
+.cashier-reference-buttons button:first-child {background:#0878ce;color:white}
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {grid-template-rows:auto minmax(0,1fr) auto!important}
+.cashier-table-terminal .pos-cart-panel {display:flex!important;flex-direction:column!important;height:100%!important}
+.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {flex:1 1 0!important;overflow:auto!important}
+.cashier-table-terminal .pos-actions-panel {max-height:100px!important}
+.cashier-table-terminal .pos-actions-panel > .flex-1 {max-height:58px!important}
+.cashier-table-terminal .cashier-table td {padding:12px;font-size:14px}
+@media(max-width:760px){.cashier-search-pair {grid-template-columns:1fr}.cashier-reference-buttons {grid-template-columns:1fr 1fr}.pos-terminal.cashier-table-terminal .pos-products-panel {max-height:none!important}.cashier-table-terminal .pos-cart-panel {height:auto!important}.cashier-table-terminal .pos-actions-panel {max-height:none!important}}
