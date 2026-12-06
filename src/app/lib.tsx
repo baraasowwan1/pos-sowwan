@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, createContext, useContext } from "react";
+import { isNativeOffline, nativeRequest } from './nativeBridge';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // API SERVICE
@@ -6,6 +7,11 @@ import React, { useState, useCallback, useRef, useEffect, createContext, useCont
 const API = (import.meta as Record<string,Record<string,string>>).env?.VITE_API_URL || "https://sowwanjo-pos-api.onrender.com/api";
 
 export async function apiFetch(path: string, opts: RequestInit = {}, token?: string): Promise<unknown> {
+  if (isNativeOffline()) {
+    const body = typeof opts.body === 'string' ? JSON.parse(opts.body) : {};
+    if (path === '/sales' && opts.method === 'POST' && !body.operationId) body.operationId = crypto.randomUUID();
+    return nativeRequest(path, opts.method || 'GET', body, token);
+  }
   const headers: Record<string,string> = { "Content-Type": "application/json" };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   let res: Response;
@@ -167,10 +173,10 @@ export const StoreCtx = createContext<string>("");
 export function useStoreId(): string { return useContext(StoreCtx); }
 
 export function useOffline(): { isOnline: boolean; queueOffline: (path: string, payload: object) => void } {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isOnline, setIsOnline] = useState(isNativeOffline() || navigator.onLine);
   useEffect(() => {
     const on  = () => setIsOnline(true);
-    const off = () => setIsOnline(false);
+    const off = () => setIsOnline(isNativeOffline());
     window.addEventListener("online",  on);
     window.addEventListener("offline", off);
     return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
@@ -251,6 +257,7 @@ export interface SidebarFeatures {
 }
 
 export interface StoreData {
+  operatingMode?: 'online' | 'offline' | 'hybrid';
   id: string; nameAr: string; nameEn: string; category: string;
   phone: string; email: string; plan: string; status: string;
   expiresAt: string; users: number; products: number;
@@ -757,7 +764,7 @@ export function LoginScreen({ onLogin }: { onLogin: (type: "superadmin" | "store
   const [rememberMe,  setRememberMe]  = useState(() => { try { return !!localStorage.getItem("sowwanjo_remember_email"); } catch { return false; } });
   const [err,         setErr]         = useState("");
   const [loading,     setLoading]     = useState(false);
-  const [online,      setOnline]      = useState(navigator.onLine);
+  const [online,      setOnline]      = useState(isNativeOffline() || navigator.onLine);
   const [entering,    setEntering]    = useState(false);
   const [capsLock,    setCapsLock]    = useState(false);
   const [isDesktop,   setIsDesktop]   = useState(() => window.innerWidth >= 768);

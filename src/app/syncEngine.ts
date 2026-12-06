@@ -1,3 +1,4 @@
+import { isNativeOffline } from './nativeBridge';
 /**
  * Sowwanjo POS — Sync Engine
  * محرك المزامنة — يرفع العمليات المحفوظة محلياً إلى السحابة عند عودة الاتصال
@@ -274,6 +275,7 @@ async function pullData(storeId: string): Promise<void> {
 
 // ── Main sync function ────────────────────────────────────────────────────────
 export async function runSync(storeId: string, opts: { silent?: boolean } = {}): Promise<boolean | null> {
+  if (isNativeOffline()) return null;
   if (_running) return null; // null = busy, not a failure
   _running = true;
 
@@ -377,6 +379,7 @@ let _storeId = "";
 let _autoSyncSetup = false;
 
 export function initAutoSync(storeId: string) {
+  if (isNativeOffline()) return () => {};
   _storeId = storeId;
   if (_autoSyncSetup) return;
   _autoSyncSetup = true;
