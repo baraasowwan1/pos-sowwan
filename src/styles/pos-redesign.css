@@ -455,7 +455,7 @@
 .pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"catalog" "cart" "actions"!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:8px;overflow:auto!important}
 .cashier-table-terminal .pos-products-panel {min-height:0!important;max-height:240px!important;flex:auto!important}
 .cashier-table-terminal .pos-products-panel > div:first-child {padding:8px 12px!important}
-.cashier-table-terminal .pos-products-panel > div:first-child > div:first-child,.cashier-table-terminal .pos-products-panel > div:first-child > div:last-child {display:none!important}
+
 .cashier-table-terminal .pos-cart-panel {min-height:180px!important;max-height:none!important;flex:auto!important}
 .cashier-table-terminal .pos-actions-panel {max-height:130px!important;min-height:0!important}
 .cashier-table-terminal .pos-actions-panel .flex-1.overflow-y-auto {display:flex;flex-wrap:wrap;gap:8px}
@@ -549,3 +549,7 @@
 .cashier-table-terminal .cashier-totals{gap:6px!important;padding:8px!important}
 .cashier-table-terminal .cashier-totals > div{padding:6px!important}
 }
+
+.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar > .cashier-search-pair,.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar > .cashier-reference-buttons{display:grid!important;visibility:visible!important;flex-shrink:0!important}
+.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar{flex:0 0 auto!important;min-height:116px!important;overflow:visible!important}
+@media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar{min-height:0!important}}
