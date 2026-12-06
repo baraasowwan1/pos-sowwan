@@ -450,3 +450,33 @@
  .fastcart-terminal .pos-catalog-grid {grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important;}
  .fastcart-terminal .pos-cart-panel button {min-height:34px;}
 }
+
+/* Scanner-first cashier workspace */
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"catalog" "cart" "actions"!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:8px;overflow:auto!important}
+.cashier-table-terminal .pos-products-panel {min-height:0!important;max-height:240px!important;flex:auto!important}
+.cashier-table-terminal .pos-products-panel > div:first-child {padding:8px 12px!important}
+.cashier-table-terminal .pos-products-panel > div:first-child > div:first-child,.cashier-table-terminal .pos-products-panel > div:first-child > div:last-child {display:none!important}
+.cashier-table-terminal .pos-cart-panel {min-height:180px!important;max-height:none!important;flex:auto!important}
+.cashier-table-terminal .pos-actions-panel {max-height:130px!important;min-height:0!important}
+.cashier-table-terminal .pos-actions-panel .flex-1.overflow-y-auto {display:flex;flex-wrap:wrap;gap:8px}
+.cashier-table-scroll {overflow:auto;width:100%}
+.cashier-table {width:100%;border-collapse:collapse;min-width:680px;font-size:14px;color:var(--foreground)}
+.cashier-table th {position:sticky;top:0;background:#dbeefa;color:#173c4d;text-align:right;padding:12px;z-index:1}
+.cashier-table td {padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.cashier-table tr:nth-child(even) {background:var(--muted)}
+.cashier-table small {display:block;color:var(--muted-foreground)}
+.cashier-table input {width:76px;padding:5px;border:1px solid var(--border);background:var(--card);color:var(--foreground);text-align:center}
+.cashier-qty {display:flex;align-items:center;gap:5px}
+.cashier-table button {padding:7px;border:1px solid var(--border);border-radius:7px}
+.cashier-table td:last-child button {color:#dc2626}
+.pos-shell .pos-sidebar,.sa-shell .sa-sidebar {background:#102e46!important;color:#f1f5f9!important}
+.pos-shell .pos-sidebar nav button,.sa-shell .sa-sidebar nav button {color:#e2e8f0!important}
+.pos-shell .pos-sidebar nav button[class*="bg-primary"],.sa-shell .sa-sidebar nav button[class*="bg-primary"] {background:#087cc1!important;color:white!important}
+.dark .pos-shell .pos-sidebar,.dark .sa-shell .sa-sidebar {background:#101827!important;border-color:#334155!important}
+.dark .pos-terminal,.dark .pos-terminal .pos-workspace,.dark .store-dashboard {background:var(--background)!important;color:var(--foreground)!important}
+.dark .pos-terminal .pos-products-panel,.dark .pos-terminal .pos-cart-panel,.dark .pos-terminal .pos-actions-panel,.dark .pos-terminal .pos-command-bar,.dark .pos-terminal .pos-products-panel > div,.dark .pos-terminal .pos-cart-panel > div:last-child {background:var(--card)!important;color:var(--foreground)!important;border-color:var(--border)!important}
+.dark .pos-terminal input,.dark .pos-terminal select,.dark .pos-terminal textarea,.dark .pos-terminal .pos-product-card {background:var(--background)!important;color:var(--foreground)!important;border-color:var(--border)!important}
+.dark .pos-terminal [class*="text-slate-800"],.dark .pos-terminal [class*="text-slate-500"],.dark .pos-terminal .pos-brand-lockup h1,.dark .pos-terminal .pos-brand-lockup p,.dark .pos-terminal .pos-cart-panel .text-xl,.dark .pos-terminal .pos-products-panel h2 {color:var(--foreground)!important}
+.dark .cashier-table th {background:#24384e;color:#e2e8f0}
+.dark .store-dashboard [class*="bg-white"],.dark .store-dashboard [class*="bg-slate-50"] {background:var(--card)!important;color:var(--foreground)!important}
+@media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:flex!important;flex-direction:column!important}.cashier-table-terminal .pos-cart-panel {min-height:360px!important}.cashier-table-terminal .pos-actions-panel {max-height:none!important}}
