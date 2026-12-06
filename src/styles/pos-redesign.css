@@ -574,3 +574,17 @@
 .reference-adjustments:not(:empty){padding:4px}
 .dark .reference-metrics>div:last-child{background:#244361;color:#fff}
 @media(max-width:760px){.reference-metrics,.reference-pay-buttons{grid-template-columns:1fr 1fr}.reference-metrics strong{font-size:18px}.pos-terminal.cashier-table-terminal .pos-cart-panel{min-height:460px!important}.pos-terminal.cashier-table-terminal .pos-actions-panel{max-height:none!important}}
+
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{padding:8px!important;min-height:0!important;align-content:stretch!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel,.pos-terminal.cashier-table-terminal .pos-products-panel{width:100%!important;min-width:0!important;border-radius:10px!important}
+.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar{padding:8px!important;gap:8px!important;min-height:0!important}
+.cashier-table-terminal .cashier-search-pair input{height:42px}
+.cashier-table-terminal .cashier-reference-buttons button{min-height:38px}
+.cashier-table-terminal .pos-cart-panel > div:first-child{padding:6px 12px!important}
+.cashier-table-terminal .pos-cart-panel > div:nth-child(2){padding:5px 10px!important}
+.cashier-table-terminal .cashier-table td,.cashier-table-terminal .cashier-table th{padding:7px 9px!important}
+.cashier-table-terminal .reference-footer{padding:8px!important}
+.cashier-table-terminal .reference-metrics>div{min-height:52px}
+.cashier-table-terminal .reference-pay-buttons button{min-height:40px}
+@media(min-width:761px){.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto{min-height:0!important;overflow:auto!important}.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{grid-template-rows:auto minmax(0,1fr) auto!important}}
+@media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{display:flex!important;overflow:auto!important}.pos-terminal.cashier-table-terminal .pos-cart-panel{height:auto!important;min-height:400px!important}.cashier-table-terminal .reference-metrics,.cashier-table-terminal .reference-pay-buttons{gap:6px}.cashier-table-terminal .cashier-search-pair{grid-template-columns:1fr}}
