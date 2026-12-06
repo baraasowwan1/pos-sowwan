@@ -496,3 +496,23 @@
 .pos-sidebar nav,.sa-sidebar nav {min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#54758c transparent}
 .dark .cashier-table-terminal .cashier-table th {background:#24384e;color:#f1f5f9}
 @media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-cart-panel {min-height:380px!important}.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {min-height:160px!important;max-height:42dvh!important}.cashier-table {min-width:620px;font-size:12px}.cashier-table td,.cashier-table th {padding:8px}.pos-terminal.cashier-table-terminal .pos-products-panel {max-height:240px!important}}
+
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:grid!important;grid-template-areas:"catalog" "cart" "actions"!important;grid-template-rows:auto minmax(0,1fr) auto!important;overflow:hidden!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel {min-height:0!important;overflow:hidden!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {flex:1 1 0!important;min-height:0!important;max-height:none!important}
+.cashier-table-terminal .pos-cart-panel > div:last-child {position:static}
+.cashier-table-terminal .cashier-totals {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cashier-table-terminal .cashier-totals > div {flex:1 1 110px;min-width:0;padding:8px;background:var(--muted);border-radius:8px;margin:0!important}
+.cashier-table-terminal .cashier-totals > div:last-child {background:#d9ebfa;color:#102e46}
+.cashier-stat {display:flex;flex-direction:column;gap:3px;font-size:12px}
+.cashier-stat strong {font-size:20px}
+.cashier-table-terminal .pos-actions-panel > div:first-child {display:none}
+.cashier-table-terminal .pos-actions-panel > .flex-1 {display:flex!important;align-items:center;flex-wrap:nowrap!important;max-height:84px;overflow:auto!important}
+.cashier-table-terminal .pos-actions-panel > .flex-1 > div {flex:0 0 auto}
+.cashier-table-terminal .pos-actions-panel .grid-cols-2 {display:flex!important}
+.cashier-table-terminal .pos-actions-panel .grid-cols-2 button {padding:5px 12px!important;min-width:54px}
+.cashier-table-terminal .pos-products-panel > div:first-child {display:flex;align-items:center;gap:10px}
+.cashier-table-terminal .pos-products-panel > div:first-child > div {margin:0!important}
+.cashier-table-terminal .pos-products-panel > div:first-child > div.flex.gap-2 {flex:1}
+.cashier-table-terminal .pos-cart-panel button:has(svg.lucide-credit-card) {background:linear-gradient(110deg,#0788df,#0756ad)!important;min-height:44px}
+@media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:flex!important;overflow:auto!important}.pos-terminal.cashier-table-terminal .pos-cart-panel {min-height:350px!important;flex:1 0 auto!important}.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {min-height:150px!important;max-height:45dvh!important}.cashier-table-terminal .pos-products-panel > div:first-child {flex-wrap:wrap}.cashier-table-terminal .pos-products-panel > div:first-child > div.flex.gap-2 {flex-basis:100%}}
