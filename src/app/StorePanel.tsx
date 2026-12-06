@@ -1591,7 +1591,8 @@ ${filtered.length > 0 ? `
         {/* Cart totals + checkout */}
         {cart.length > 0 && (
           <div className="shrink-0 border-t !border-slate-200" style={{background:"#F5F6FA"}}>
-            <div className="px-4 py-3 space-y-1.5">
+            <div className="px-4 py-3 space-y-1.5 cashier-totals">
+              <div className="cashier-stat"><span>عدد الأصناف</span><strong>{cart.length}</strong></div><div className="cashier-stat"><span>إجمالي الكمية</span><strong>{cart.reduce((n,i)=>n+i.qty,0)}</strong></div>
               <div className="flex justify-between text-sm">
                 <span className="!text-slate-500">المجموع الفرعي</span>
                 <span className="font-bold">{sub.toFixed(3)} JOD</span>
@@ -1626,7 +1627,7 @@ ${filtered.length > 0 ? `
               <button onClick={() => setShowPay(true)}
                 className="flex-1 h-10 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90"
                 style={{background:"#43afd0",color:"#ffffff"}}>
-                <CreditCard size={15} />الدفع
+                <CreditCard size={15} /> دفع وإتمام
               </button>
             </div>
           </div>
@@ -1833,13 +1834,7 @@ ${filtered.length > 0 ? `
           )}
           <div ref={loadMoreRef} className="h-4" />
           {catalogPageCount > 1 && <div className="flex items-center justify-center gap-3 p-2"><button className="rounded-lg border bg-white px-3 py-2 disabled:opacity-40" disabled={activeCatalogPage === 0} onClick={() => {setCatalogPage(activeCatalogPage - 1); setDisplayCount(240);}}>السابق</button><span className="text-xs">{activeCatalogPage + 1} / {catalogPageCount}</span><button className="rounded-lg border bg-white px-3 py-2 disabled:opacity-40" disabled={activeCatalogPage + 1 >= catalogPageCount} onClick={() => {setCatalogPage(activeCatalogPage + 1); setDisplayCount(240);}}>التالي</button></div>}
-        </div>) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" style={{background:"#F7F8FC"}}>
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style={{background:"#E1E6FF",color:"#237c9d"}}><Scan size={30} /></div>
-            <p className="font-black text-base" style={{color:"#237c9d"}}>لا توجد منتجات مطابقة</p>
-            <p className="text-sm !text-slate-500 mt-2 max-w-xs">جرّب البحث باسم المنتج أو امسح الباركود، أو غيّر التصنيف المحدد.</p>
-          </div>
-        )}
+        </div>) : null}
       </div>
 
       {/* ══ RIGHT PANEL — Quick Actions ═══════════════════════════════════════ */}
