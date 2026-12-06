@@ -915,7 +915,7 @@ function POSTerm({ store }: { store: StoreData }) {
   const toggleFav = (id: string) => setFavorites(prev => prev.includes(id) ? prev.filter(x=>x!==id) : [id,...prev].slice(0,50));
   const [posTab, setPosTab] = useLS<"all"|"fav"|"recent">(sk(sid,"pos_tab"), "all");
   // Start in checkout mode: keep the catalog empty until the cashier searches or chooses a filter.
-  const [showCatalog, setShowCatalog] = useState(true);
+  const [showCatalog, setShowCatalog] = useState(false);
   const [showPay, setShowPay] = useState(false);
   const [ok, setOk] = useState(false);
   // Customer selection
@@ -939,7 +939,7 @@ function POSTerm({ store }: { store: StoreData }) {
   const [showShift, setShowShift] = useState(false);
   const { data: shiftSales, refresh: refreshShift } = useApi<unknown[]>("/sales?limit=500", []);
   const [vm, setVm] = useLS<"grid"|"list">(sk(sid,"pos_vm"), "grid");
-  const [scannerMode, setScannerMode] = useState(false);
+  const [scannerMode, setScannerMode] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const DISPLAY_LIMIT = 48;
@@ -1465,7 +1465,7 @@ ${filtered.length > 0 ? `
 
   /* ─── MAIN 3-COLUMN POS LAYOUT ───────────────────────────────────────────── */
   return (
-    <div dir="rtl" className="pos-terminal fastcart-terminal flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-800" style={{colorScheme:"light",fontFamily:"'Cairo','Inter',sans-serif",background:"#e8f3fb",color:"#24352f"}}>
+    <div dir="rtl" className="pos-terminal fastcart-terminal cashier-table-terminal flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-800" style={{fontFamily:"'Cairo','Inter',sans-serif",background:"#e8f3fb",color:"#24352f"}}>
       <header className="pos-command-bar shrink-0">
         <div className="pos-brand-lockup">
           <div className="pos-brand-mark"><ShoppingCart size={22}/></div>
@@ -1564,63 +1564,12 @@ ${filtered.length > 0 ? `
                 <ShoppingCart size={28} style={{color:"#43afd0"}} />
               </div>
               <p className="text-sm font-bold !text-slate-500">السلة فارغة</p>
-              <p className="text-xs !text-slate-500 mt-1">اضغط على منتج لإضافته</p>
+              <p className="text-xs !text-slate-500 mt-1">امسح الباركود أو ابحث عن المنتج</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
-              {cart.map((item) => (
-                <div key={item.product.id} className="px-3 py-2.5 hover:bg-slate-50 transition-all">
-                  <div className="flex items-start gap-2">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold !text-slate-800 truncate leading-tight">{item.product.nameAr}</p>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-xs font-black" style={{color:"#237c9d"}}>{(item.product.sellPrice * (1 - item.discount/100)).toFixed(3)}</span>
-                        <span className="text-xs !text-slate-500">JOD</span>
-                        {item.discount > 0 && <span className="text-xs line-through !text-slate-500">{item.product.sellPrice.toFixed(3)}</span>}
-                        {item.promoApplied && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{background:"#237c9d",color:"#43afd0"}}>{item.promoApplied}</span>}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button onClick={() => item.qty <= 1 ? rm(item.product.id) : upd(item.product.id, -1)}
-                        title={item.qty <= 1 ? "حذف الصنف" : "تقليل الكمية"}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-all border !border-slate-200 hover:bg-red-50 hover:border-red-200 hover:text-red-500">
-                        {item.qty <= 1 ? <Trash2 size={11} /> : <Minus size={11} />}
-                      </button>
-                      <input key={`${item.product.id}-qty-${item.qty}`} type="number" min="0.001" step="any" inputMode="decimal"
-                        aria-label={`كمية ${item.product.nameAr}`} defaultValue={item.qty}
-                        onBlur={e => setQty(item.product.id, e.target.value)}
-                        className="w-14 h-8 text-center text-sm font-black rounded-lg border !border-slate-200 !bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
-                        title="أدخل كمية صحيحة أو كسرية مثل 0.25 أو 1.5" />
-                      <button onClick={() => upd(item.product.id, 1)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-all border !border-slate-200 hover:border-indigo-400 hover:text-indigo-900">
-                        <Plus size={11} />
-                      </button>
-                    </div>
-                    <div className="text-right shrink-0 w-20">
-                      {item.product.category === "يدوي" ? (
-                        <input key={`${item.product.id}-price-${item.product.sellPrice}`} type="number" min="0" step="0.001" inputMode="decimal"
-                          aria-label={`سعر ${item.product.nameAr}`} defaultValue={item.product.sellPrice}
-                          onBlur={e => setItemPrice(item.product.id, e.target.value)}
-                          className="w-full h-10 text-left text-sm font-black rounded-md border !border-slate-200 !bg-white px-1 focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
-                          title="اضغط لتعديل السعر" />
-                      ) : (
-                        <p className="text-sm font-black">{item.product.sellPrice.toFixed(3)}</p>
-                      )}
-                      <p className="text-sm font-black">{(item.product.sellPrice * item.qty * (1-item.discount/100)).toFixed(3)}</p>
-                    </div>
-                  </div>
-                  {isOwnerOrMgr && (
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <Percent size={10} className="!text-slate-500 shrink-0" />
-                      <input type="range" min={0} max={100} step={0.5} value={item.discount}
-                        onChange={e => updd(item.product.id, parseFloat(e.target.value))}
-                        className="flex-1 h-1 accent-indigo-600 cursor-pointer" />
-                      <span className="text-xs font-black w-8 text-left" style={{color: item.discount > 0 ? "#237c9d" : undefined}}>{item.discount}%</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+            <div className="cashier-table-scroll"><table className="cashier-table"><thead><tr><th>#</th><th>المنتج</th><th>الباركود</th><th>الكمية</th><th>السعر</th><th>الخصم</th><th>الإجمالي</th><th>حذف</th></tr></thead><tbody>
+              {cart.map((item,index) => <tr key={item.product.id}><td>{index+1}</td><td><strong>{item.product.nameAr}</strong>{item.promoApplied && <small>{item.promoApplied}</small>}</td><td dir="ltr">{item.product.barcode || "—"}</td><td><div className="cashier-qty"><button onClick={()=>item.qty<=1?rm(item.product.id):upd(item.product.id,-1)}><Minus size={14}/></button><input key={item.qty} type="number" min="0.001" step="any" defaultValue={item.qty} onBlur={e=>setQty(item.product.id,e.target.value)}/><button onClick={()=>upd(item.product.id,1)}><Plus size={14}/></button></div></td><td>{item.product.category==="يدوي"?<input type="number" min="0" step="0.001" defaultValue={item.product.sellPrice} onBlur={e=>setItemPrice(item.product.id,e.target.value)}/>:item.product.sellPrice.toFixed(3)}</td><td>{isOwnerOrMgr?<input type="number" min="0" max="100" step="0.5" value={item.discount} onChange={e=>updd(item.product.id,Math.max(0,Math.min(100,Number(e.target.value))))}/>:item.discount}%</td><td><strong>{(item.product.sellPrice*item.qty*(1-item.discount/100)).toFixed(3)}</strong></td><td><button title="حذف" onClick={()=>rm(item.product.id)}><Trash2 size={16}/></button></td></tr>)}
+            </tbody></table></div>
           )}
         </div>
 
@@ -1771,7 +1720,7 @@ ${filtered.length > 0 ? `
         </div>
 
         {/* Product catalog */}
-        {true ? (<div className="flex-1 min-h-0 overflow-y-auto p-3" style={{background:"#e8f3fb"}}>
+        {q.trim() ? (<div className="flex-1 min-h-0 overflow-y-auto p-3" style={{background:"#e8f3fb"}}>
           {prods.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full py-16">
               <Package size={40} className="!text-slate-500/30 mb-3" />
