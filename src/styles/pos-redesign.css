@@ -588,3 +588,20 @@
 .cashier-table-terminal .reference-pay-buttons button{min-height:40px}
 @media(min-width:761px){.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto{min-height:0!important;overflow:auto!important}.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{grid-template-rows:auto minmax(0,1fr) auto!important}}
 @media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{display:flex!important;overflow:auto!important}.pos-terminal.cashier-table-terminal .pos-cart-panel{height:auto!important;min-height:400px!important}.cashier-table-terminal .reference-metrics,.cashier-table-terminal .reference-pay-buttons{gap:6px}.cashier-table-terminal .cashier-search-pair{grid-template-columns:1fr}}
+
+/* Super admin: readable theme-aware surfaces and navy navigation */
+.sa-shell{background:var(--background);color:var(--foreground)}
+.sa-shell .sa-sidebar,.sa-shell .sa-mobile-sidebar{background:linear-gradient(165deg,#102e46,#0a2035)!important;color:#f1f5f9!important;border-color:#29465c!important}
+.sa-shell :is(.sa-sidebar,.sa-mobile-sidebar) nav button{color:#e2e8f0!important;min-height:44px}
+.sa-shell :is(.sa-sidebar,.sa-mobile-sidebar) nav button[class*="bg-blue-600"]{background:#0876cf!important;color:#fff!important}
+.sa-shell :is(.sa-sidebar,.sa-mobile-sidebar) nav button:hover{background:#234862}
+.sa-shell .sa-topbar{background:var(--card)!important;color:var(--foreground)!important;border-color:var(--border)!important}
+.sa-shell main{color:var(--foreground);scrollbar-width:thin;scrollbar-color:#91a8ba transparent}
+.sa-shell main :is(h1,h2,h3,h4){color:var(--foreground)}
+.sa-shell main :is(.bg-card,.bg-background,.bg-muted,.bg-white) > :is(.text-white,p.text-white,span.text-white){color:var(--foreground)!important}
+.sa-shell main :is(input,select,textarea){color:var(--foreground);background-color:var(--card);border-color:var(--border)}
+.sa-shell main :is(input,textarea)::placeholder{color:var(--muted-foreground);opacity:1}
+.sa-shell main .bg-card{border-radius:14px;box-shadow:0 3px 14px #102e4608}
+.dark .sa-shell .sa-topbar,.dark .sa-shell main .bg-white{background:var(--card)!important;color:var(--foreground)!important}
+.dark .sa-shell :is(.sa-sidebar,.sa-mobile-sidebar){background:#101827!important}
+@media(max-width:767px){.sa-shell .sa-mobile-sidebar{max-width:88vw}.sa-shell main{min-width:0;overflow-x:auto}.sa-shell .sa-topbar{border-radius:0}}
