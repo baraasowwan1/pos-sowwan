@@ -533,3 +533,19 @@
 .cashier-table-terminal .pos-actions-panel > .flex-1 {max-height:58px!important}
 .cashier-table-terminal .cashier-table td {padding:12px;font-size:14px}
 @media(max-width:760px){.cashier-search-pair {grid-template-columns:1fr}.cashier-reference-buttons {grid-template-columns:1fr 1fr}.pos-terminal.cashier-table-terminal .pos-products-panel {max-height:none!important}.cashier-table-terminal .pos-cart-panel {height:auto!important}.cashier-table-terminal .pos-actions-panel {max-height:none!important}}
+
+@media(min-width:900px){
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{display:grid!important;direction:rtl;grid-template-columns:minmax(0,1fr) 245px!important;grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"catalog actions" "cart actions"!important;overflow:hidden!important;align-items:stretch!important;gap:10px!important}
+.pos-terminal.cashier-table-terminal .pos-products-panel{grid-area:catalog!important;max-height:230px!important;min-height:0!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel{grid-area:cart!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel{grid-area:actions!important;width:100%!important;min-width:0!important;max-height:none!important;height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel > div:first-child{display:block!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel > .flex-1{display:block!important;flex:1 1 0!important;max-height:none!important;min-height:0!important;overflow-y:auto!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel .grid-cols-2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel .grid-cols-2 button{min-height:48px!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important}
+.cashier-table-terminal .cashier-table-scroll{overflow:visible!important}
+.cashier-table-terminal .cashier-table td{padding:8px 10px!important}
+.cashier-table-terminal .cashier-totals{gap:6px!important;padding:8px!important}
+.cashier-table-terminal .cashier-totals > div{padding:6px!important}
+}
