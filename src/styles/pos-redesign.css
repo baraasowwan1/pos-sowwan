@@ -553,3 +553,24 @@
 .pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar > .cashier-search-pair,.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar > .cashier-reference-buttons{display:grid!important;visibility:visible!important;flex-shrink:0!important}
 .pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar{flex:0 0 auto!important;min-height:116px!important;overflow:visible!important}
 @media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-products-panel > .cashier-reference-toolbar{min-height:0!important}}
+
+/* Reference invoice layout: full width, independent table scrolling. */
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"catalog" "cart" "actions"!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:8px!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel{height:auto!important;max-height:76px!important;min-height:0!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel > div:first-child{display:none!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel > .flex-1{display:flex!important;max-height:44px!important;overflow:auto!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel{min-height:0!important;flex:1!important}
+.reference-footer{flex:none;padding:10px;background:var(--card);border-top:1px solid var(--border);color:var(--foreground)}
+.reference-metrics,.reference-pay-buttons{display:grid;grid-template-columns:1fr 1fr 1fr 1.65fr;gap:10px}
+.reference-metrics>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.reference-metrics strong{font-size:23px;font-weight:900}
+.reference-metrics>div:last-child{background:#d8eafa;color:#102e46}
+.reference-pay-buttons button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--border);border-radius:9px;font-weight:700;background:var(--muted);color:var(--foreground)}
+.reference-pay-buttons button:first-child{color:#c33434}
+.reference-pay-buttons button:last-child{background:linear-gradient(110deg,#078be1,#0754b3);color:white}
+.reference-discount{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}
+.reference-discount input{width:64px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--foreground)}
+.reference-adjustments{display:flex;gap:10px;font-size:12px}
+.reference-adjustments:not(:empty){padding:4px}
+.dark .reference-metrics>div:last-child{background:#244361;color:#fff}
+@media(max-width:760px){.reference-metrics,.reference-pay-buttons{grid-template-columns:1fr 1fr}.reference-metrics strong{font-size:18px}.pos-terminal.cashier-table-terminal .pos-cart-panel{min-height:460px!important}.pos-terminal.cashier-table-terminal .pos-actions-panel{max-height:none!important}}
