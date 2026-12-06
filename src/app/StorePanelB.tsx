@@ -303,15 +303,15 @@ function ProductsMgr() {
   const [updateExisting, setUpdateExisting] = useState(true);
 
   const IMPORT_COL = {
-    nameAr:    ["product name (arabic)", "arabic name", "الاسم العربي", "اسم المنتج بالعربي", "product name ar"],
+    nameAr:    ["product name (arabic)", "arabic name", "الاسم العربي", "اسم المنتج بالعربي", "product name ar", "الاسم"],
     nameEn:    ["product name", "name", "item name", "اسم المنتج", "product name (english)"],
     barcode:   ["barcode", "bar code", "upc", "ean", "باركود"],
     sku:       ["product code", "sku", "code", "item code", "كود المنتج"],
     category:  ["category", "categories", "group", "الفئة", "التصنيف"],
-    costPrice: ["purchase cost", "cost", "buy price", "purchase price", "سعر الشراء"],
+    costPrice: ["purchase cost", "cost", "buy price", "purchase price", "سعر الشراء", "سعر التكلفة"],
     sellPrice: ["sales cost", "sell price", "price", "retail price", "selling price", "sales price", "سعر البيع"],
     stock:     ["qty", "qty.", "quantity", "stock", "الكمية", "المخزون"],
-    minStock:  ["reorder point", "min stock", "reorder", "نقطة إعادة الطلب"],
+    minStock:  ["reorder point", "min stock", "reorder", "نقطة إعادة الطلب", "الحد الأدنى"],
     unit:      ["sales unit", "unit", "وحدة البيع", "الوحدة", "purchase unit"],
   };
 
@@ -335,11 +335,29 @@ function ProductsMgr() {
   const handleImportFile = async (file: File) => {
     setImportPhase("parsing"); setImportError(""); setImportResult(null);
     try {
-      const { read, utils } = await loadXLSXLib();
-      const buffer = await file.arrayBuffer();
-      const wb = read(buffer, { type: "array" });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rawData = utils.sheet_to_json(ws, { header: 1, defval: "" }) as unknown[][];
+      let rawData: unknown[][];
+      if (/\.csv$/i.test(file.name)) {
+        const source = (await file.text()).replace(/^\uFEFF/, "");
+        const records: string[][] = [];
+        let row: string[] = [], field = "", quoted = false;
+        for (let i = 0; i < source.length; i++) {
+          const c = source[i];
+          if (c === '"' && quoted && source[i + 1] === '"') { field += '"'; i++; }
+          else if (c === '"' && (quoted || field === "")) quoted = !quoted;
+          else if (!quoted && c === ",") { row.push(field); field = ""; }
+          else if (!quoted && (c === "\n" || c === "\r")) {
+            if (c === "\r" && source[i + 1] === "\n") i++;
+            row.push(field); records.push(row); row = []; field = "";
+          } else field += c;
+        }
+        if (quoted) throw new Error("ملف CSV يحتوي على علامات اقتباس غير مغلقة");
+        if (field !== "" || row.length) { row.push(field); records.push(row); }
+        rawData = records;
+      } else {
+        const { read, utils } = await loadXLSXLib();
+        const wb = read(await file.arrayBuffer(), { type: "array" });
+        rawData = utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }) as unknown[][];
+      }
       if (rawData.length < 2) { setImportError("الملف فارغ أو لا يحتوي على بيانات كافية"); setImportPhase("idle"); return; }
 
       const headers = (rawData[0] as string[]).map(h => String(h || "").trim());
@@ -447,7 +465,7 @@ function ProductsMgr() {
 
   const exportCSV = () => {
     const rows = [["الاسم","Barcode","SKU","الفئة","سعر التكلفة","سعر البيع","المخزون","الحد الأدنى","الوحدة"].join(","),
-      ...prods.map(p => [p.nameAr,p.barcode,p.sku,p.category,p.costPrice,p.sellPrice,p.stock,p.minStock,p.unit].join(","))
+      ...prods.map(p => [p.nameAr,p.barcode,p.sku,p.category,p.costPrice,p.sellPrice,p.stock,p.minStock,p.unit].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","))
     ].join("\n");
     const blob = new Blob(["﻿"+rows], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "products.csv"; a.click();
