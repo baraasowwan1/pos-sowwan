@@ -1588,50 +1588,17 @@ ${filtered.length > 0 ? `
           </div>
         )}
 
-        {/* Cart totals + checkout */}
-        {cart.length > 0 && (
-          <div className="shrink-0 border-t !border-slate-200" style={{background:"#F5F6FA"}}>
-            <div className="px-4 py-3 space-y-1.5 cashier-totals">
-              <div className="cashier-stat"><span>عدد الأصناف</span><strong>{cart.length}</strong></div><div className="cashier-stat"><span>إجمالي الكمية</span><strong>{cart.reduce((n,i)=>n+i.qty,0)}</strong></div>
-              <div className="flex justify-between text-sm">
-                <span className="!text-slate-500">المجموع الفرعي</span>
-                <span className="font-bold">{sub.toFixed(3)} JOD</span>
-              </div>
-              {isOwnerOrMgr && (
-                <div className="flex items-center gap-2 py-0.5">
-                  <span className="text-xs !text-slate-500 shrink-0">خصم الفاتورة</span>
-                  <input type="range" min={0} max={100} step={0.5} value={disc} onChange={e => setDisc(parseFloat(e.target.value))} className="flex-1 h-1 accent-indigo-600 cursor-pointer" />
-                  <span className="text-xs font-black w-8 text-left" style={{color: disc > 0 ? "#237c9d" : undefined}}>{disc}%</span>
-                </div>
-              )}
-              {da > 0 && <div className="flex justify-between text-sm"><span className="text-red-500">خصم</span><span className="font-bold text-red-500">-{da.toFixed(3)} JOD</span></div>}
-              {ta > 0 && <div className="flex justify-between text-sm"><span className="!text-slate-500">ضريبة</span><span className="font-bold">+{ta.toFixed(3)} JOD</span></div>}
-              {pointsDiscount > 0 && <div className="flex justify-between text-sm"><span className="text-orange-500">نقاط الولاء</span><span className="font-bold text-orange-600">-{pointsDiscount.toFixed(3)} JOD</span></div>}
-              {giftDiscount > 0 && <div className="flex justify-between text-sm"><span className="text-emerald-500">بطاقة هدية</span><span className="font-bold text-indigo-600">-{giftDiscount.toFixed(3)} JOD</span></div>}
-              {couponDiscount > 0 && <div className="flex justify-between text-sm"><span className="text-blue-500">كوبون</span><span className="font-bold text-blue-600">-{couponDiscount.toFixed(3)} JOD</span></div>}
-              <div className="flex justify-between pt-1.5 border-t !border-slate-200">
-                <span className="font-black text-base">الإجمالي</span>
-                <span className="font-black text-xl" style={{color:"#237c9d"}}>{finalTotal.toFixed(3)} JOD</span>
-              </div>
-            </div>
-            <div className="flex gap-1.5 px-3 pb-3">
-              <button onClick={hold} title="تعليق الطلب" className="w-10 h-10 rounded-xl border !border-slate-200 flex items-center justify-center hover:bg-orange-50 hover:border-orange-200 transition-all shrink-0">
-                <Archive size={15} className="!text-slate-500" />
-              </button>
-              <button onClick={doPrint} title="طباعة" className="w-10 h-10 rounded-xl border !border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-all shrink-0">
-                <Printer size={15} className="!text-slate-500" />
-              </button>
-              <button onClick={() => setCart([])} title="مسح" className="w-10 h-10 rounded-xl border !border-slate-200 flex items-center justify-center hover:bg-red-50 hover:border-red-200 hover:text-red-500 transition-all shrink-0">
-                <X size={15} className="!text-slate-500" />
-              </button>
-              <button onClick={() => setShowPay(true)}
-                className="flex-1 h-10 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{background:"#43afd0",color:"#ffffff"}}>
-                <CreditCard size={15} /> دفع وإتمام
-              </button>
-            </div>
+        <div className="reference-footer">
+          <div className="reference-metrics">
+            <div><span>إجمالي قبل الخصم</span><strong>{sub.toFixed(3)}</strong></div>
+            <div><span>إجمالي الكمية</span><strong>{cart.reduce((n,i)=>n+i.qty,0)}</strong></div>
+            <div><span>عدد الأصناف</span><strong>{cart.length}</strong></div>
+            <div><span>الإجمالي المطلوب</span><strong>{finalTotal.toFixed(3)} JOD</strong></div>
           </div>
-        )}
+          {isOwnerOrMgr && <label className="reference-discount">خصم الفاتورة % <input type="number" min="0" max="100" step="0.5" value={disc} onChange={e=>setDisc(Math.max(0,Math.min(100,Number(e.target.value))))}/></label>}
+          <div className="reference-adjustments">{da>0&&<span>خصم: {da.toFixed(3)}</span>}{ta>0&&<span>ضريبة: {ta.toFixed(3)}</span>}{pointsDiscount>0&&<span>ولاء: {pointsDiscount.toFixed(3)}</span>}{giftDiscount>0&&<span>هدية: {giftDiscount.toFixed(3)}</span>}{couponDiscount>0&&<span>كوبون: {couponDiscount.toFixed(3)}</span>}</div>
+          <div className="reference-pay-buttons"><button onClick={()=>setCart([])}><Trash2 size={18}/>تفريغ السلة</button><button onClick={hold}><Archive size={18}/>تعليق الفاتورة</button><button onClick={doPrint}><Printer size={18}/>طباعة</button><button disabled={!cart.length} onClick={()=>setShowPay(true)}><CreditCard size={20}/>دفع وإتمام</button></div>
+        </div>
       </div>
 
       {/* ══ CENTER PANEL — Products ════════════════════════════════════════════ */}
