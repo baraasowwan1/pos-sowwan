@@ -167,19 +167,19 @@ function SuperAdminLayout({ onLogout }: { onLogout: () => void }) {
           </div>
           <div className={`min-w-0 hidden ${col ? "lg:hidden" : "lg:block"}`}>
             <p className="text-white font-black text-sm truncate">Sowwanjo POS</p>
-            <p className="text-white/30 text-xs">لوحة الإدارة العليا</p>
+            <p className="text-white/80 text-xs">لوحة الإدارة العليا</p>
           </div>
         </div>
         <div className={`mx-3 mt-3 mb-2 p-3 rounded-xl bg-white/5 border border-white/7 hidden ${col ? "lg:hidden" : "lg:block"}`}>
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0"><Shield size={12} className="text-primary" /></div>
-            <div className="min-w-0"><p className="text-white text-xs font-bold">المدير العام</p><p className="text-white/30 text-xs">Super Admin</p></div>
+            <div className="min-w-0"><p className="text-white text-xs font-bold">المدير العام</p><p className="text-white/80 text-xs">Super Admin</p></div>
           </div>
         </div>
         <nav className="flex-1 px-1.5 py-2 space-y-0.5 overflow-y-auto">
           {SA_NAV.map(n => (
             <button key={n.id} onClick={() => navTo(n.id)}
-              className={`w-full flex items-center gap-3 rounded-xl text-xs font-semibold transition-all justify-center md:h-10 lg:h-9 md:px-1.5 ${col ? "lg:justify-center lg:px-1.5" : "lg:justify-start lg:px-3"} ${screen === n.id ? "bg-white/10 text-white border border-white/10" : "text-white/50 hover:bg-white/5 hover:text-white/80"}`}
+              className={`w-full flex items-center gap-3 rounded-xl text-xs font-semibold transition-all justify-center md:h-10 lg:h-9 md:px-1.5 ${col ? "lg:justify-center lg:px-1.5" : "lg:justify-start lg:px-3"} ${screen === n.id ? "bg-blue-600 text-white border border-blue-400/40" : "text-white/80 hover:bg-white/5 hover:text-white/80"}`}
               title={n.label}>
               <span className="shrink-0">{n.icon}</span>
               <span className={`hidden ${col ? "lg:hidden" : "lg:inline"} truncate`}>{n.label}</span>
@@ -188,7 +188,7 @@ function SuperAdminLayout({ onLogout }: { onLogout: () => void }) {
           ))}
         </nav>
         <div className="p-1.5 border-t border-white/7 space-y-0.5">
-          <button onClick={() => setCol(!col)} className={`hidden lg:flex w-full items-center gap-3 h-9 rounded-xl text-xs text-white/40 hover:text-white/70 hover:bg-white/5 transition-all ${col ? "justify-center" : "px-3"}`}>
+          <button onClick={() => setCol(!col)} className={`hidden lg:flex w-full items-center gap-3 h-9 rounded-xl text-xs text-white/80 hover:text-white/70 hover:bg-white/5 transition-all ${col ? "justify-center" : "px-3"}`}>
             {col ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
             {!col && <span>طي القائمة</span>}
           </button>
@@ -202,19 +202,19 @@ function SuperAdminLayout({ onLogout }: { onLogout: () => void }) {
       {mobileMenu && (
         <div className="md:hidden fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileMenu(false)} />
-          <div className="relative mr-auto w-72 h-full flex flex-col shadow-2xl"
+          <div className="sa-mobile-sidebar relative mr-auto w-72 h-full flex flex-col shadow-2xl"
             style={{ background: "linear-gradient(180deg,#0F172A 0%,#1A2744 100%)", paddingTop: "env(safe-area-inset-top)" }}>
             <div className="h-14 flex items-center border-b border-white/7 px-4 gap-3 shrink-0">
               <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0">
                 <Store size={15} className="text-blue-400" />
               </div>
-              <div className="min-w-0 flex-1"><p className="text-white font-black text-sm truncate">Sowwanjo POS</p><p className="text-white/30 text-xs">المدير العام</p></div>
+              <div className="min-w-0 flex-1"><p className="text-white font-black text-sm truncate">Sowwanjo POS</p><p className="text-white/80 text-xs">المدير العام</p></div>
               <button onClick={() => setMobileMenu(false)} className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/10 text-white shrink-0"><X size={15} /></button>
             </div>
             <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
               {SA_NAV.map(n => (
                 <button key={n.id} onClick={() => navTo(n.id)}
-                  className={`w-full flex items-center gap-3 h-11 rounded-xl px-4 text-sm font-semibold transition-all ${screen === n.id ? "bg-white/10 text-white border border-white/10" : "text-white/60 hover:bg-white/5 hover:text-white/90"}`}>
+                  className={`w-full flex items-center gap-3 h-11 rounded-xl px-4 text-sm font-semibold transition-all ${screen === n.id ? "bg-blue-600 text-white border border-blue-400/40" : "text-white/80 hover:bg-white/5 hover:text-white/90"}`}>
                   <span className="shrink-0">{n.icon}</span>
                   <span>{n.label}</span>
                   {screen === n.id && <span className="mr-auto w-2 h-2 rounded-full bg-primary/60 shrink-0" />}
