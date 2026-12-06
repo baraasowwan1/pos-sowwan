@@ -480,3 +480,19 @@
 .dark .cashier-table th {background:#24384e;color:#e2e8f0}
 .dark .store-dashboard [class*="bg-white"],.dark .store-dashboard [class*="bg-slate-50"] {background:var(--card)!important;color:var(--foreground)!important}
 @media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:flex!important;flex-direction:column!important}.cashier-table-terminal .pos-cart-panel {min-height:360px!important}.cashier-table-terminal .pos-actions-panel {max-height:none!important}}
+
+/* Cashier: keep invoice rows visible independently of secondary controls. */
+.pos-terminal.cashier-table-terminal {height:100%;min-height:0;overflow:auto!important}
+.pos-terminal.cashier-table-terminal .pos-workspace.pos-checkout-first {display:flex!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;flex:1 1 auto!important}
+.pos-terminal.cashier-table-terminal .pos-products-panel {order:0!important;flex:0 0 auto!important;max-height:220px!important;min-height:0!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel {order:1!important;flex:1 0 auto!important;min-height:420px!important;overflow:visible!important}
+.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {flex:1 0 auto!important;min-height:220px!important;max-height:48vh!important;overflow:auto!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel {order:2!important;flex:0 0 auto!important;max-height:none!important;min-height:0!important}
+.pos-terminal.cashier-table-terminal .pos-actions-panel > .flex-1 {max-height:220px;overflow:auto!important}
+.cashier-table-terminal .cashier-table-scroll {min-height:80px;overflow-x:auto}
+.cashier-table-terminal .cashier-table th {background:#d9ebfa;color:#102e46}
+.cashier-table-terminal .pos-cart-panel > div:last-child {position:sticky;bottom:0;z-index:4;background:var(--card)!important;box-shadow:0 -4px 16px #0000000a}
+.pos-sidebar,.sa-sidebar {scrollbar-width:thin;scrollbar-color:#54758c transparent}
+.pos-sidebar nav,.sa-sidebar nav {min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#54758c transparent}
+.dark .cashier-table-terminal .cashier-table th {background:#24384e;color:#f1f5f9}
+@media(max-width:760px){.pos-terminal.cashier-table-terminal .pos-cart-panel {min-height:380px!important}.pos-terminal.cashier-table-terminal .pos-cart-panel > .flex-1.overflow-y-auto {min-height:160px!important;max-height:42dvh!important}.cashier-table {min-width:620px;font-size:12px}.cashier-table td,.cashier-table th {padding:8px}.pos-terminal.cashier-table-terminal .pos-products-panel {max-height:240px!important}}
