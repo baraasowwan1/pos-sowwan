@@ -1466,22 +1466,11 @@ ${filtered.length > 0 ? `
   /* ─── MAIN 3-COLUMN POS LAYOUT ───────────────────────────────────────────── */
   return (
     <div dir="rtl" className="pos-terminal fastcart-terminal cashier-table-terminal flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-800" style={{fontFamily:"'Cairo','Inter',sans-serif",background:"#e8f3fb",color:"#24352f"}}>
-      <header className="pos-command-bar shrink-0">
-        <div className="pos-brand-lockup">
-          <div className="pos-brand-mark"><ShoppingCart size={22}/></div>
-          <div className="min-w-0"><h1>{store.nameAr || "نقطة البيع"}</h1><p>مساحة البيع السريع <span>•</span> فاتورة جديدة</p></div>
-        </div>
-        <div className="pos-command-meta">
-          <span className={`pos-connection-pill ${isOnline ? "is-online" : "is-offline"}`}><i />{isOnline ? "متصل بالنظام" : "وضع دون اتصال"}</span>
-          <span className="pos-product-count"><Package size={15}/>{prods.length} منتج متاح</span>
-          <button type="button" onClick={() => { setManualEntry({barcode:"", miscellaneous:true}); setManualForm({nameAr:"متفرقات",sellPrice:"",qty:"1"}); }} className="pos-new-search" style={{minHeight:44,background:"#237c9d",color:"#fff"}}><Plus size={18}/> متفرقات</button>
-          <button onClick={() => { setShowCatalog(true); setQ(""); setCat("الكل"); setPosTab("all"); searchRef.current?.focus(); }} className="pos-new-search"><Search size={15}/> بحث جديد <kbd>⌕</kbd></button>
-        </div>
-      </header>
+
       <main dir="rtl" className="pos-workspace pos-checkout-first fastcart-workspace min-h-0 flex-1 overflow-hidden" style={{background:"#e8f3fb",fontFamily:"'Cairo','Inter',sans-serif"}} aria-label="نقطة البيع">
 
       {/* ══ LEFT PANEL — Cart ══════════════════════════════════════════════════ */}
-      <div className="pos-cart-panel flex flex-col overflow-hidden shrink-0" style={{width:390,minWidth:340,background:"#FFFFFF",color:"#24352f"}}>
+      <div className="pos-cart-panel flex flex-col overflow-hidden shrink-0" style={{width:"100%",minWidth:0,background:"#FFFFFF",color:"#24352f"}}>
 
         {/* Cart header */}
         <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b !border-slate-200" style={{background:"#237c9d"}}>
