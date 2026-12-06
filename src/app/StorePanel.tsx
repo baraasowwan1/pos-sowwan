@@ -1636,90 +1636,18 @@ ${filtered.length > 0 ? `
 
       {/* ══ CENTER PANEL — Products ════════════════════════════════════════════ */}
       <div className="pos-products-panel min-w-0 flex flex-col overflow-hidden" style={{background:"#FFFFFF",color:"#24352f"}}>
-        {/* Toolbar */}
-        <div className="shrink-0 px-4 py-3 border-b border-[#dcebf3] space-y-3" style={{background:"#FFFFFF"}}>
-          <div className="flex items-center justify-between gap-3">
-            <div><h2 className="text-base font-black" style={{color:"#237c9d"}}>المنتجات</h2><p className="text-xs mt-0.5 !text-slate-500">اختَر المنتج لإضافته إلى الفاتورة</p></div>
-            <div className="hidden sm:flex items-center gap-2 text-xs font-bold rounded-full px-3 py-1.5" style={{background:"#e0f3fa",color:"#237c9d"}}><span className="w-2 h-2 rounded-full" style={{background:isOnline?"#4F46E5":"#d97706"}} />{isOnline ? "متصل" : "دون اتصال"} · {prods.length} منتج</div>
+        <div className="cashier-reference-toolbar">
+          <div className="cashier-search-pair">
+            <label><Scan size={22}/><input ref={searchRef} placeholder="امسح الباركود هنا..." autoFocus onKeyDown={e=>{if(e.key==="Enter"){const code=e.currentTarget.value.trim();if(!code)return;const p=sortedProds.find(p=>p.barcode===code||p.barcodes?.includes(code)||p.sku===code);if(p){add(p);e.currentTarget.value="";setQ("");}else{setManualEntry({barcode:code});setManualForm({nameAr:"",sellPrice:"",qty:"1"});e.currentTarget.value="";}}}}/></label>
+            <label><Search size={22}/><input value={q} placeholder="ابحث باسم المنتج أو الكود..." onChange={e=>{setQ(e.target.value);setShowCatalog(true);setCat("");setPosTab("all");}} onKeyDown={handleSearchKey}/></label>
           </div>
-          {!isOnline && (
-            <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 text-xs font-bold text-orange-700">
-              <WifiOff size={12} className="shrink-0" /><span>أوف لاين — المبيعات تُحفظ محلياً</span>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <div className="flex-1 relative">
-              {scannerMode ? (
-                <div className="pos-barcode-scanner w-full h-10 rounded-xl border-2 border-dashed flex items-center gap-2 px-3" style={{borderColor:"#43afd0",background:"#FFF5ED"}}>
-                  <Scan size={14} style={{color:"#43afd0"}} className="shrink-0 animate-pulse" />
-                  <input ref={searchRef} type="text" value={q} onChange={e => { setQ(e.target.value); setShowCatalog(true); }} onKeyDown={handleSearchKey}
-                    className="flex-1 bg-transparent outline-none text-sm font-bold" placeholder="امسح الباركود..." autoFocus style={{color:"#237c9d"}} />
-                </div>
-              ) : (
-                <div className="relative">
-                  <Search size={14} className="absolute right-3 top-3 !text-slate-500 pointer-events-none" />
-                  <input ref={searchRef} type="text" value={q} onChange={e => setQ(e.target.value)} onKeyDown={handleSearchKey}
-                    placeholder="ابحث بالاسم، الباركود، SKU..."
-                    className="w-full h-10 rounded-xl border !border-slate-200 !bg-white text-sm pr-9 pl-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
-                  {q && <button onClick={() => setQ("")} className="absolute left-3 top-3 !text-slate-500 hover:!text-slate-800"><X size={12} /></button>}
-                </div>
-              )}
-            </div>
-            <button onClick={() => { setScannerMode(m => !m); setQ(""); setTimeout(() => searchRef.current?.focus(), 50); }}
-              className="w-10 h-10 rounded-xl border transition-all flex items-center justify-center shrink-0"
-              style={scannerMode ? {background:"#237c9d",borderColor:"#237c9d",color:"white"} : {background:"white",borderColor:"#dcebf3",color:"#6b7280"}}>
-              <Scan size={15} />
-            </button>
-            <button onClick={() => setVm(v => v === "grid" ? "list" : "grid")}
-              className="w-10 h-10 rounded-xl border !border-slate-200 bg-white flex items-center justify-center shrink-0 hover:bg-slate-50 transition-all">
-              {vm === "grid" ? <List size={15} className="!text-slate-500" /> : <Grid3X3 size={15} className="!text-slate-500" />}
-            </button>
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => { setManualEntry({ barcode: "" }); setManualForm({ nameAr: "", sellPrice: "", qty: "1" }); }}
-              className="h-9 px-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all hover:bg-indigo-50"
-              style={{ borderColor: "#D9DFF0", background: "#FFFFFF", color: "#237c9d" }}
-            >
-              <Plus size={14} /> إضافة منتج يدوي
-            </button>
-          </div>
-          {/* Quick filters remain visible for fast cashier access. */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
-            {/* View tabs */}
-            {(["all","fav","recent"] as const).map((t, i) => {
-              const labels = ["الكل","★ مفضلة","⏱ أخيرة"];
-              return (
-                <button key={t} onClick={() => { setShowCatalog(true); setPosTab(t); }}
-                  className="flex items-center gap-1 px-2.5 h-7 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0"
-                  style={posTab === t ? {background:"#237c9d",color:"white"} : {background:"#edf6fb",color:"#666"}}>
-                  {labels[i]}
-                </button>
-              );
-            })}
-            {cats.length > 0 && <div className="w-px h-4 bg-border/60 shrink-0 mx-0.5" />}
-            {/* Category chips */}
-            {cats.map(c => (
-              <button key={c} onClick={() => { setShowCatalog(true); setCat(cat === c ? "" : c); }}
-                className="px-2.5 h-7 rounded-lg text-xs font-bold whitespace-nowrap transition-all shrink-0"
-                style={cat === c
-                  ? {background:"#43afd0",color:"#237c9d",fontWeight:800}
-                  : {background:"#edf6fb",color:"#555"}}>
-                {c}
-              </button>
-            ))}
-            {cat && (
-              <button onClick={() => setCat("")}
-                className="h-7 w-7 flex items-center justify-center rounded-lg shrink-0 hover:bg-red-50 transition-all"
-                style={{background:"#fee2e2",color:"#ef4444"}}
-                title="مسح الفلتر">
-                <X size={11} />
-              </button>
-            )}
+          <div className="cashier-reference-buttons">
+            <button onClick={()=>{setManualEntry({barcode:""});setManualForm({nameAr:"",sellPrice:"",qty:"1"});}}><Plus size={20}/>إضافة منتج يدوي</button>
+            <button onClick={()=>{setManualEntry({barcode:"",miscellaneous:true});setManualForm({nameAr:"متفرقات",sellPrice:"",qty:"1"});}}>متفرقات</button>
+            <button onClick={hold}>تعليق الفاتورة</button>
+            <button onClick={()=>{setShowCustSearch(true);document.querySelector<HTMLInputElement>(".pos-cart-panel input")?.focus();}}>اختيار العميل</button>
           </div>
         </div>
-
         {/* Product catalog */}
         {q.trim() ? (<div className="flex-1 min-h-0 overflow-y-auto p-3" style={{background:"#e8f3fb"}}>
           {prods.length === 0 ? (
