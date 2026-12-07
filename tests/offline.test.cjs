@@ -154,3 +154,52 @@ test('partial and full returns conserve invoice amounts and inventory', t => {
   assert.equal(request(`/products/${product.id}`).stock, 10);
   assert.equal(request('/reports/summary').today.total, 0);
 });
+
+test('bulk import preserves omitted costs and stock, retries safely and rolls back invalid batches', t => {
+  const { request, product } = fixture(t);
+  request(`/products/${product.id}`, 'PUT', { costPrice: 0.75 });
+  const body = { operationId: randomUUID(), updateExisting: true, products: [
+    { nameAr: 'قهوة جديدة', barcode: '123', sellPrice: 2 },
+    { nameAr: 'صنف بدون تكلفة', barcode: '000045', sellPrice: 3, stock: 1.5 },
+  ] };
+  assert.deepEqual(request('/products/bulk-import', 'POST', body), { added: 1, updated: 1, skipped: 0, errors: [] });
+  assert.equal(request(`/products/${product.id}`).costPrice, 0.75);
+  assert.equal(request(`/products/${product.id}`).stock, 10);
+  assert.equal(request('/products/barcode/000045').costPrice, undefined);
+  assert.equal(request('/products/barcode/000045').stock, 1.5);
+  assert.equal(request('/products/bulk-import', 'POST', body).added, 1);
+  const count = request('/products').length;
+  assert.throws(() => request('/products/bulk-import', 'POST', { ...body, operationId: randomUUID(), products: [
+    { nameAr: 'مؤقت', barcode: '00999', sellPrice: 2 }, { nameAr: 'خطأ', sellPrice: -1 },
+  ] }), /INVALID_NUMBER/);
+  assert.equal(request('/products').length, count);
+});
+
+test('bulk import supports ten thousand products in a transaction', t => {
+  const { request, engine, payload } = fixture(t);
+  const products = Array.from({ length: 10000 }, (_, i) => ({ nameAr: `صنف ${i}`, barcode: `00${i}`, sellPrice: 1.25 }));
+  assert.equal(request('/products/bulk-import', 'POST', { products, operationId: randomUUID() }).added, 10000);
+  assert.equal(engine.db.prepare("SELECT count(*) AS n FROM records WHERE store_id=? AND kind='products'").get(payload.storeId).n, 10001);
+});
+
+test('merchant CSV imports valid rows, preserves every supplied field, and persists after restart', { skip: !process.env.SOWWAN_IMPORT_TEST_FILE }, async t => {
+  const { readFileSync } = require('node:fs');
+  const { parseCSV, previewRows, csvText } = await import('../src/app/productImport.mjs');
+  const rows = parseCSV(readFileSync(process.env.SOWWAN_IMPORT_TEST_FILE, 'utf8'));
+  assert.deepEqual(parseCSV(csvText(rows)), rows);
+  const preview = previewRows(rows);
+  const { request, engine, directory } = fixture(t);
+  const body = { operationId: randomUUID(), updateExisting: true, products: preview.products.map(row => row.product) };
+  const result = request('/products/bulk-import', 'POST', body);
+  assert.equal(result.added + result.updated, preview.products.length);
+  const reopened = new OfflineEngine(directory, { test: publicKey });
+  try {
+    const saved = reopened.list(reopened.license.storeId, 'products');
+    for (const product of body.products) {
+      const record = saved.find(p => product.barcode ? p.barcode === product.barcode : product.sku ? p.sku === product.sku : p.nameAr === product.nameAr);
+      assert.ok(record);
+      for (const [field, value] of Object.entries(product)) assert.equal(record[field], value, field);
+    }
+  } finally { reopened.close(); }
+  console.log(JSON.stringify({ merchantImport: { rows: preview.total, imported: preview.products.length, rejected: preview.errors, preserved: true, reopened: true } }));
+});

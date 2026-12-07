@@ -15,4 +15,5 @@ jobs:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
       - run: npm run test:offline
+      - run: npm run test:import
       - run: npm run build

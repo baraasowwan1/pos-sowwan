@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const bcrypt = require('bcryptjs');
 const { recalculateSale } = require('./shared/finance.cjs');
 const { canPerform } = require('./shared/permissions.cjs');
+const { isManualProductId } = require('./shared/manualSales.cjs');
 
 function fail(code, status = 422) { throw Object.assign(new Error(code), { code, status }); }
 function finite(n, minimum = 0, maximum = 1e9) {
@@ -121,7 +122,7 @@ class OfflineEngine {
     if (query.get('barcode')) { sql += ' AND barcode=?'; args.push(query.get('barcode')); }
     if (query.get('q')) { sql += ' AND (name LIKE ? ESCAPE \'\\\' OR barcode=?)'; args.push(`%${query.get('q').replace(/[\\%_]/g, '\\$&')}%`, query.get('q')); }
     sql += ' ORDER BY name,id LIMIT ? OFFSET ?';
-    const limit = Math.min(5000, Math.max(1, Number(query.get('limit')) || 5000));
+    const limit = Math.min(10000, Math.max(1, Number(query.get('limit')) || 10000));
     const page = Math.max(1, Number(query.get('page')) || 1);
     args.push(Math.floor(limit), Math.floor((page - 1) * limit));
     return this.db.prepare(sql).all(...args).map(row => JSON.parse(row.data));
@@ -163,6 +164,53 @@ class OfflineEngine {
   event(store, operationId, kind, payload) {
     this.db.prepare('INSERT INTO outbox(store_id,operation_id,kind,payload,created_at) VALUES(?,?,?,?,?)').run(store, operationId, kind, JSON.stringify(payload), now());
   }
+  importProducts(user, body) {
+    this.permission(user, 'products:create');
+    this.permission(user, 'inventory:adjust');
+    if (body.updateExisting) this.permission(user, 'products:update');
+    if (!Array.isArray(body.products) || !body.products.length || body.products.length > 10000) fail('INVALID_IMPORT_SIZE');
+    if (!/^[a-zA-Z0-9-]{16,128}$/.test(body.operationId || '')) fail('IDEMPOTENCY_KEY_REQUIRED');
+    return this.transaction(() => {
+      const digest = hash('product-import:' + JSON.stringify(body));
+      const old = this.db.prepare('SELECT * FROM operations WHERE store_id=? AND operation_id=?').get(user.storeId, body.operationId);
+      if (old) { if (old.request_hash !== digest) fail('IDEMPOTENCY_CONFLICT', 409); return JSON.parse(old.result); }
+      const indexes = { barcode: new Map(), sku: new Map(), nameAr: new Map() };
+      const index = product => {
+        for (const field of Object.keys(indexes)) if (product[field]) {
+          const map = indexes[field], ids = map.get(product[field]) || new Set();
+          ids.add(product.id); map.set(product[field], ids);
+        }
+      };
+      for (const row of this.db.prepare("SELECT data FROM records WHERE store_id=? AND kind='products'").all(user.storeId)) {
+        const product = JSON.parse(row.data); if (product.isActive !== false) index(product);
+      }
+      const result = { added: 0, updated: 0, skipped: 0, errors: [] }, touched = new Set();
+      for (const input of body.products) {
+        if (!input || typeof input !== 'object' || Array.isArray(input)) fail('INVALID_PRODUCT');
+        const patch = {};
+        for (const field of ['nameAr','nameEn','barcode','sku','category','unit']) if (input[field] !== undefined) {
+          if (typeof input[field] !== 'string' || input[field].length > 500) fail('INVALID_PRODUCT_TEXT');
+          patch[field] = input[field].trim();
+        }
+        if (!patch.nameAr) fail('PRODUCT_NAME_REQUIRED');
+        for (const field of ['sellPrice','costPrice','stock','minStock']) if (input[field] !== undefined) patch[field] = finite(input[field]);
+        if (patch.sellPrice === undefined) fail('PRODUCT_PRICE_REQUIRED');
+        const field = patch.barcode ? 'barcode' : patch.sku ? 'sku' : 'nameAr';
+        const matches = indexes[field].get(patch[field]);
+        if (matches?.size > 1) fail('AMBIGUOUS_IMPORT_PRODUCT');
+        const id = matches?.values().next().value;
+        if (id && touched.has(id)) fail('DUPLICATE_IMPORT_PRODUCT');
+        if (id && !body.updateExisting) { result.skipped++; touched.add(id); continue; }
+        const previous = id ? this.get(user.storeId, 'products', id) : { stock: 0, isActive: true };
+        const product = this.put(user.storeId, 'products', { ...previous, ...patch });
+        touched.add(product.id); index(product);
+        result[id ? 'updated' : 'added']++;
+        this.event(user.storeId, randomUUID(), 'import_product', product);
+      }
+      this.db.prepare('INSERT INTO operations VALUES(?,?,?,?)').run(user.storeId, body.operationId, digest, JSON.stringify(result));
+      return result;
+    });
+  }
   sale(user, body) {
     this.permission(user, 'sales:create');
     if (!/^[a-zA-Z0-9-]{16,128}$/.test(body.operationId || '')) fail('IDEMPOTENCY_KEY_REQUIRED');
@@ -177,6 +225,12 @@ class OfflineEngine {
       if (old) { if (old.request_hash !== digest) fail('IDEMPOTENCY_CONFLICT', 409); return JSON.parse(old.result); }
       const items = body.items.map(item => {
         finite(item.qty, 0.001); finite(item.unitPrice); finite(item.discount ?? 0, 0, 100); finite(item.taxRate ?? 0, 0, 100);
+        if (isManualProductId(item.productId)) {
+          if (typeof item.nameAr !== 'string' || !item.nameAr.trim() || item.nameAr.length > 500) fail('PRODUCT_NAME_REQUIRED');
+          return { productId: item.productId, nameAr: item.nameAr.trim(), qty: item.qty, unitPrice: item.unitPrice,
+            discount: item.discount ?? 0, taxRate: item.taxRate ?? 0, costPrice: null, inventoryTracked: false,
+            total: round(item.qty * item.unitPrice * (1 - (item.discount || 0) / 100)) };
+        }
         const product = this.get(user.storeId, 'products', item.productId);
         if (!product || product.isActive === false) fail('PRODUCT_NOT_FOUND');
         if (branchId && product.branchId && product.branchId !== branchId) fail('BRANCH_FORBIDDEN', 403);
@@ -242,8 +296,8 @@ class OfflineEngine {
           remaining = round(remaining - qty);
           items.push({ productId: line.productId, nameAr: line.nameAr, qty, unitPrice: line.unitPrice, total: round(refund), saleLine: index });
           const product = this.get(user.storeId, 'products', line.productId);
-          if (!product) fail('PRODUCT_NOT_FOUND');
-          if (body.restoreStock !== false) this.put(user.storeId, 'products', { ...product, stock: round(product.stock + qty) });
+          if (!product && !isManualProductId(line.productId)) fail('PRODUCT_NOT_FOUND');
+          if (product && body.restoreStock !== false) this.put(user.storeId, 'products', { ...product, stock: round(product.stock + qty) });
         }
         if (remaining > 0) fail('RETURN_EXCEEDS_SOLD_QUANTITY');
       }
@@ -309,8 +363,16 @@ class OfflineEngine {
     const moduleName = { 'purchase-orders': 'purchaseOrders', 'gift-cards': 'loyalty' }[parts[0]] || parts[0];
     if (this.license.store.sidebarFeatures?.[moduleName] === false) fail('MODULE_NOT_LICENSED', 403);
     if (url.pathname === '/auth/me' && method === 'GET') return { user: this.publicUser(user), store: this.get(store, 'settings', 'store'), storeId: store };
+    if (url.pathname === '/offline/info' && method === 'GET') {
+      this.permission(user, 'settings:update');
+      return { deviceId: this.deviceId, storeId: store, expiresAt: this.license.expiresAt, deviceIds: this.license.deviceIds,
+        deviceLimit: this.license.deviceLimit,
+        databaseBytes: this.db.prepare('PRAGMA page_count').get().page_count * this.db.prepare('PRAGMA page_size').get().page_size,
+        pendingOperations: this.db.prepare('SELECT count(*) AS n FROM outbox WHERE store_id=? AND acknowledged_at IS NULL').get(store).n };
+    }
     if (url.pathname === '/auth/logout' && method === 'POST') { this.db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hash(token)); return { success: true }; }
     if (url.pathname === '/sales' && method === 'POST') return this.sale(user, body);
+    if (url.pathname === '/products/bulk-import' && method === 'POST') return this.importProducts(user, body);
     if (url.pathname === '/returns' && method === 'POST') return this.returnSale(user, body);
     if (parts[0] === 'products' && parts[1] === 'barcode' && parts.length === 3 && method === 'GET') {
       this.permission(user, 'products:read');

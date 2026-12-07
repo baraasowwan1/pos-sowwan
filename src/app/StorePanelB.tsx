@@ -1,3 +1,4 @@
+import { parseProductFile, csvText } from "./productImport.mjs";
 // StorePanelB — Sales, Products, Inventory, Customers, Suppliers, Purchases, Expenses, Returns
 import { useState, useEffect, useRef, useMemo } from "react";
 import {
@@ -297,109 +298,34 @@ function ProductsMgr() {
 
   // ── Excel Import state ────────────────────────────────────────────────────
   const [showImport, setShowImport] = useState(false);
-  const [importPhase, setImportPhase] = useState<"idle"|"parsing"|"importing"|"done">("idle");
+  const [importPhase, setImportPhase] = useState<"idle"|"parsing"|"preview"|"importing"|"done">("idle");
   const [importError, setImportError] = useState("");
   const [importResult, setImportResult] = useState<{ added: number; updated: number; skipped: number; errors: string[] } | null>(null);
   const [updateExisting, setUpdateExisting] = useState(true);
 
-  const IMPORT_COL = {
-    nameAr:    ["product name (arabic)", "arabic name", "الاسم العربي", "اسم المنتج بالعربي", "product name ar", "الاسم"],
-    nameEn:    ["product name", "name", "item name", "اسم المنتج", "product name (english)"],
-    barcode:   ["barcode", "bar code", "upc", "ean", "باركود"],
-    sku:       ["product code", "sku", "code", "item code", "كود المنتج"],
-    category:  ["category", "categories", "group", "الفئة", "التصنيف"],
-    costPrice: ["purchase cost", "cost", "buy price", "purchase price", "سعر الشراء", "سعر التكلفة"],
-    sellPrice: ["sales cost", "sell price", "price", "retail price", "selling price", "sales price", "سعر البيع"],
-    stock:     ["qty", "qty.", "quantity", "stock", "الكمية", "المخزون"],
-    minStock:  ["reorder point", "min stock", "reorder", "نقطة إعادة الطلب", "الحد الأدنى"],
-    unit:      ["sales unit", "unit", "وحدة البيع", "الوحدة", "purchase unit"],
-  };
-
-  const findImportCol = (headers: string[], aliases: string[]) => {
-    const lower = headers.map(h => String(h || "").toLowerCase().trim());
-    for (const alias of aliases) { const i = lower.indexOf(alias.toLowerCase()); if (i !== -1) return i; }
-    return -1;
-  };
-
-  const loadXLSXLib = async (): Promise<{ read: (buf: ArrayBuffer, opts: { type: string }) => { Sheets: Record<string, unknown>; SheetNames: string[] }; utils: { sheet_to_json: (ws: unknown, opts: { header: number; defval: string }) => unknown[][] } }> => {
-    if ((window as Record<string, unknown>)["XLSX"]) return (window as Record<string, unknown>)["XLSX"] as ReturnType<typeof loadXLSXLib> extends Promise<infer T> ? T : never;
-    return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
-      script.onload = () => resolve((window as Record<string, unknown>)["XLSX"] as ReturnType<typeof loadXLSXLib> extends Promise<infer T> ? T : never);
-      script.onerror = () => reject(new Error("فشل تحميل مكتبة XLSX"));
-      document.head.appendChild(script);
-    });
-  };
-
+  const [importPreview, setImportPreview] = useState<Awaited<ReturnType<typeof parseProductFile>> | null>(null);
+  const [importOperationId, setImportOperationId] = useState("");
   const handleImportFile = async (file: File) => {
     setImportPhase("parsing"); setImportError(""); setImportResult(null);
     try {
-      let rawData: unknown[][];
-      if (/\.csv$/i.test(file.name)) {
-        const source = (await file.text()).replace(/^\uFEFF/, "");
-        const records: string[][] = [];
-        let row: string[] = [], field = "", quoted = false;
-        for (let i = 0; i < source.length; i++) {
-          const c = source[i];
-          if (c === '"' && quoted && source[i + 1] === '"') { field += '"'; i++; }
-          else if (c === '"' && (quoted || field === "")) quoted = !quoted;
-          else if (!quoted && c === ",") { row.push(field); field = ""; }
-          else if (!quoted && (c === "\n" || c === "\r")) {
-            if (c === "\r" && source[i + 1] === "\n") i++;
-            row.push(field); records.push(row); row = []; field = "";
-          } else field += c;
-        }
-        if (quoted) throw new Error("ملف CSV يحتوي على علامات اقتباس غير مغلقة");
-        if (field !== "" || row.length) { row.push(field); records.push(row); }
-        rawData = records;
-      } else {
-        const { read, utils } = await loadXLSXLib();
-        const wb = read(await file.arrayBuffer(), { type: "array" });
-        rawData = utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }) as unknown[][];
-      }
-      if (rawData.length < 2) { setImportError("الملف فارغ أو لا يحتوي على بيانات كافية"); setImportPhase("idle"); return; }
-
-      const headers = (rawData[0] as string[]).map(h => String(h || "").trim());
-      const rows = rawData.slice(1).filter(r => r.some(c => c !== "" && c !== null));
-
-      const g = (row: unknown[], aliases: string[]) => {
-        const idx = findImportCol(headers, aliases);
-        return idx !== -1 ? String(row[idx] ?? "").trim() : "";
-      };
-
-      const products = rows.map(row => {
-        const nameAr = g(row, IMPORT_COL.nameAr);
-        const nameEn = g(row, IMPORT_COL.nameEn);
-        const name = nameAr || nameEn;
-        if (!name) return null;
-        const barcodeRaw = g(row, IMPORT_COL.barcode).replace(/[^0-9a-zA-Z]/g, "");
-        return {
-          nameAr: nameAr || nameEn,
-          nameEn: nameEn || nameAr,
-          barcode: barcodeRaw,
-          sku: g(row, IMPORT_COL.sku),
-          category: g(row, IMPORT_COL.category) || "عام",
-          costPrice: parseFloat(g(row, IMPORT_COL.costPrice)) || 0,
-          sellPrice: parseFloat(g(row, IMPORT_COL.sellPrice)) || 0,
-          stock: parseInt(g(row, IMPORT_COL.stock)) || 0,
-          minStock: parseInt(g(row, IMPORT_COL.minStock)) || 5,
-          unit: g(row, IMPORT_COL.unit) || "قطعة",
-        };
-      }).filter(Boolean);
-
-      if (products.length === 0) { setImportError("لم يتم التعرف على أي صف منتج — تحقق من عناوين الأعمدة"); setImportPhase("idle"); return; }
-
-      setImportPhase("importing");
-      const res = await storeApi.post("/products/bulk-import", { products, updateExisting });
-      const result = res as { added: number; updated: number; skipped: number; errors: string[] };
-      setImportResult(result);
-      setImportPhase("done");
-      invalidateCache("/products");
-      await refreshProds();
-    } catch (err) {
-      setImportError(err instanceof Error ? err.message : "خطأ في الاستيراد");
-      setImportPhase("idle");
+      setImportPreview(await parseProductFile(file));
+      setImportOperationId(crypto.randomUUID());
+      setImportPhase("preview");
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "خطأ في قراءة الملف"); setImportPhase("idle");
+    }
+  };
+  const confirmImport = async () => {
+    if (!importPreview?.products.length) return;
+    setImportPhase("importing"); setImportError("");
+    try {
+      const result = await storeApi.post("/products/bulk-import", {
+        products: importPreview.products.map(row => row.product), updateExisting, operationId: importOperationId,
+      });
+      setImportResult(result as { added: number; updated: number; skipped: number; errors: string[] });
+      setImportPhase("done"); invalidateCache("/products"); await refreshProds();
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "خطأ في الاستيراد"); setImportPhase("preview");
     }
   };
 
@@ -464,11 +390,12 @@ function ProductsMgr() {
   };
 
   const exportCSV = () => {
-    const rows = [["الاسم","Barcode","SKU","الفئة","سعر التكلفة","سعر البيع","المخزون","الحد الأدنى","الوحدة"].join(","),
-      ...prods.map(p => [p.nameAr,p.barcode,p.sku,p.category,p.costPrice,p.sellPrice,p.stock,p.minStock,p.unit].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","))
-    ].join("\n");
-    const blob = new Blob(["﻿"+rows], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "products.csv"; a.click();
+    const content = csvText([["الاسم","Barcode","SKU","الفئة","سعر التكلفة","سعر البيع","المخزون","الحد الأدنى","الوحدة"],
+      ...prods.map(p => [p.nameAr,p.barcode,p.sku,p.category,p.costPrice,p.sellPrice,p.stock,p.minStock,p.unit])]);
+    const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "products.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast("تم تصدير المنتجات إلى CSV بنجاح");
   };
 
@@ -631,6 +558,16 @@ function ProductsMgr() {
               {importError && <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-semibold">{importError}</div>}
             </div>
           )}
+          {importPhase === "preview" && importPreview && <div className="space-y-4">
+            <p>معاينة: {importPreview.products.length} صف صالح، {importPreview.errors.length} صف غير صالح. القيم الفارغة لا تستبدل القيم الموجودة.</p>
+            <div className="max-h-64 overflow-auto"><table className="w-full text-sm"><thead><tr><th>الصف</th><th>المنتج</th><th>الباركود</th><th>سعر البيع</th><th>التكلفة</th></tr></thead><tbody>
+              {importPreview.products.slice(0, 100).map(row => <tr key={row.rowNumber}><td>{row.rowNumber}</td><td>{row.product.nameAr}</td><td dir="ltr">{row.product.barcode}</td><td>{row.product.sellPrice}</td><td>{row.product.costPrice ?? "غير محددة"}</td></tr>)}
+            </tbody></table></div>
+            {importPreview.products.length > 100 && <p>تعرض المعاينة أول 100 صف صالح.</p>}
+            <div className="max-h-32 overflow-auto" role="status">{importPreview.errors.map(row => <p key={row.rowNumber}>الصف {row.rowNumber}: {row.message}</p>)}</div>
+            {importError && <p role="alert" className="text-destructive">{importError}</p>}
+            <div className="flex gap-3"><Btn disabled={!importPreview.products.length} onClick={confirmImport}>استيراد الصفوف الصالحة ({importPreview.products.length})</Btn><Btn v="secondary" onClick={() => setImportPhase("idle")}>اختيار ملف آخر</Btn></div>
+          </div>}
           {(importPhase === "parsing" || importPhase === "importing") && (
             <div className="py-10 text-center space-y-3">
               <div className="w-14 h-14 rounded-full border-4 border-primary border-t-transparent animate-spin mx-auto" />

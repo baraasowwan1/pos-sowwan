@@ -19,7 +19,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('offline:request', (event, request) => {
     trusted(event);
     try {
-      if (!request || typeof request.path !== 'string' || JSON.stringify(request).length > 2_000_000) throw new Error('INVALID_REQUEST');
+      if (!request || typeof request.path !== 'string' || JSON.stringify(request).length > 10_000_000) throw new Error('INVALID_REQUEST');
       const result = engine.request(request);
       if (request.token) {
         const day = new Date().toISOString().slice(0, 10);

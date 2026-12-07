@@ -1,3 +1,4 @@
+import OfflineSettings from "./OfflineSettings";
 // StorePanelC — Reports, Employees, Branches, Loyalty, Print Shop, Settings
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
@@ -1461,6 +1462,7 @@ function StoreSetts({ store }: { store: StoreData }) {
 
   return (
     <div className="p-3 sm:p-5 space-y-4 sm:space-y-5 overflow-y-auto h-full">
+      <OfflineSettings />
       <Hdr title="إعدادات المتجر" action={<Btn v="success" s="sm" icon={<Check size={13} />} onClick={doSave}>حفظ الإعدادات</Btn>} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="bg-card rounded-2xl border border-border p-5 space-y-4">

@@ -10,23 +10,10 @@ export default function OfflineGate({ children }: { children: ReactNode }) {
   const refresh = async () => setStatus(await nativeRequest('/offline/status') as Status);
   useEffect(() => { if (isNativeOffline()) refresh().catch(e => setError(e.error || String(e))); }, []);
   if (!isNativeOffline()) return children;
-  if (status?.activated && status.adminConfigured) return <>
-    <div dir="rtl" className="fixed bottom-2 left-2 z-[9999] rounded bg-amber-100 text-amber-950 p-2 text-xs">
-      إصدار محلي تجريبي — غير معتمد للإنتاج
-      <button className="underline mx-2" onClick={async () => {
-        try { await window.sowwanOffline!.backup(localStorage.getItem('sowwanjo_jwt') || ''); }
-        catch (e) { alert(String(e)); }
-      }}>نسخة احتياطية</button>
-      <button className="underline mx-2" onClick={async () => {
-        try { const result = await window.sowwanOffline!.restore(localStorage.getItem('sowwanjo_jwt') || ''); if (result.restored) { localStorage.removeItem('sowwanjo_jwt'); location.reload(); } }
-        catch (e) { alert(String(e)); }
-      }}>استعادة نسخة</button>
-      <label className="underline cursor-pointer">تجديد الترخيص<input type="file" accept=".json" className="hidden" onChange={async e => {
-        try { const file = e.target.files?.[0]; if (!file || file.size > 100000) return; await nativeRequest('/offline/activate', 'POST', JSON.parse(await file.text())); localStorage.removeItem('sowwanjo_jwt'); location.reload(); }
-        catch (e: any) { alert(e.error || e.message); }
-      }} /></label>
-    </div>{children}
-  </>;
+  if (status?.activated && status.adminConfigured) return <div className="offline-app-shell">
+    <div dir="rtl" role="status" className="offline-release-status">إصدار محلي تجريبي — غير معتمد للإنتاج · أدوات النسخ والترخيص في إعدادات المتجر</div>
+    <div className="offline-app-content">{children}</div>
+  </div>;
   return <main dir="rtl" className="min-h-screen flex items-center justify-center bg-slate-100 p-6">
     <section className="bg-white rounded-2xl p-8 w-full max-w-xl space-y-5">
       <h1 className="text-2xl font-bold">تفعيل Sowwan POS دون إنترنت</h1>

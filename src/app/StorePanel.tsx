@@ -1463,153 +1463,29 @@ ${filtered.length > 0 ? `
     );
   }
 
-  /* ─── MAIN 3-COLUMN POS LAYOUT ───────────────────────────────────────────── */
   return (
-    <div dir="rtl" className="pos-terminal fastcart-terminal cashier-table-terminal flex h-full min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-800" style={{fontFamily:"'Cairo','Inter',sans-serif",background:"#e8f3fb",color:"#24352f"}}>
-
-      <main dir="rtl" className="pos-workspace pos-checkout-first fastcart-workspace min-h-0 flex-1 overflow-hidden" style={{background:"#e8f3fb",fontFamily:"'Cairo','Inter',sans-serif"}} aria-label="نقطة البيع">
-
-      {/* ══ LEFT PANEL — Cart ══════════════════════════════════════════════════ */}
-      <div className="pos-cart-panel flex flex-col overflow-hidden shrink-0" style={{width:"100%",minWidth:0,background:"#FFFFFF",color:"#24352f"}}>
-
-        {/* Cart header */}
-        <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b !border-slate-200" style={{background:"#237c9d"}}>
-          <div className="flex items-center gap-2">
-            <ShoppingCart size={16} className="text-white" />
-            <span className="font-black text-white text-sm">الفاتورة</span>
-            {cart.length > 0 && (
-              <span className="text-xs font-black px-2 py-0.5 rounded-full" style={{background:"#43afd0",color:"#237c9d"}}>
-                {cart.reduce((a,i)=>a+i.qty,0)}
-              </span>
-            )}
-          </div>
-          {cart.length > 0 && (
-            <button onClick={() => setCart([])} className="text-xs font-bold px-2 py-1 rounded-lg transition-all hover:bg-white/10" style={{color:"rgba(255,255,255,0.6)"}}>
-              مسح الكل
-            </button>
-          )}
-        </div>
-
-        {/* Customer selector */}
-        <div className="shrink-0 px-3 py-2.5 border-b !border-slate-200/60 relative">
-          <div className="flex gap-1.5">
-            <div className="flex-1 relative">
-              <input
-                type="text"
-                placeholder="اختر عميل (اختياري)..."
-                value={selectedCustomer ? selectedCustomer.name : customerQ}
-                onChange={e => { setCustomerQ(e.target.value); setShowCustSearch(true); setSelectedCustomer(null); }}
-                onFocus={() => setShowCustSearch(true)}
-                className="w-full h-9 rounded-xl border !border-slate-200 !bg-white text-sm px-3 pr-8 focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
-              />
-              <Users size={13} className="absolute right-2.5 top-2.5 !text-slate-500 pointer-events-none" />
-              {selectedCustomer && (
-                <button onClick={() => { setSelectedCustomer(null); setCustomerQ(""); }} className="absolute left-2.5 top-2.5 !text-slate-500 hover:!text-slate-800"><X size={13} /></button>
-              )}
-            </div>
-            <button onClick={() => setShowAddCust(true)} className="w-9 h-9 rounded-xl border !border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-all shrink-0">
-              <Plus size={14} className="!text-slate-500" />
-            </button>
-          </div>
-          {showCustSearch && customerQ && (
-            <div className="absolute right-3 left-3 top-full mt-1 bg-card border !border-slate-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto">
-              {posCustomers.filter(c => c.name.includes(customerQ) || (c.phone||"").includes(customerQ)).slice(0,8).map(c => (
-                <button key={c.id} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-all text-right"
-                  onClick={() => { setSelectedCustomer(c); setCustomerQ(""); setShowCustSearch(false); }}>
-                  <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-black" style={{background:"#237c9d",color:"white"}}>{c.name.charAt(0)}</div>
-                  <div className="text-right flex-1">
-                    <p className="text-sm font-bold !text-slate-800">{c.name}</p>
-                    <p className="text-xs !text-slate-500">{c.phone}</p>
-                  </div>
-                  {(c.loyaltyPoints||0) > 0 && <span className="text-xs font-black" style={{color:"#43afd0"}}>{c.loyaltyPoints} نقطة</span>}
-                </button>
-              ))}
-              {posCustomers.filter(c => c.name.includes(customerQ) || (c.phone||"").includes(customerQ)).length === 0 && (
-                <p className="text-center py-3 text-sm !text-slate-500">لا نتائج — <button className="text-indigo-900 font-bold" onClick={()=>{setShowCustSearch(false);setShowAddCust(true);}}>إضافة عميل جديد</button></p>
-              )}
-            </div>
-          )}
-          {selectedCustomer && (
-            <div className="flex items-center justify-between mt-1.5 px-1">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle size={12} style={{color:"#237c9d"}} />
-                <span className="text-xs font-bold" style={{color:"#237c9d"}}>{selectedCustomer.name}</span>
-              </div>
-              {(selectedCustomer.loyaltyPoints||0) > 0 && (
-                <div className="flex items-center gap-1">
-                  <Star size={11} style={{color:"#43afd0"}} />
-                  <span className="text-xs font-black" style={{color:"#43afd0"}}>{selectedCustomer.loyaltyPoints} نقطة</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Cart items */}
-        <div className="flex-1 overflow-y-auto overscroll-contain" onClick={() => showCustSearch && setShowCustSearch(false)}>
-          {cart.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full py-10 px-4">
-              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3" style={{background:"#F0EEE9"}}>
-                <ShoppingCart size={28} style={{color:"#43afd0"}} />
-              </div>
-              <p className="text-sm font-bold !text-slate-500">السلة فارغة</p>
-              <p className="text-xs !text-slate-500 mt-1">امسح الباركود أو ابحث عن المنتج</p>
-            </div>
-          ) : (
-            <div className="cashier-table-scroll"><table className="cashier-table"><thead><tr><th>#</th><th>المنتج</th><th>الباركود</th><th>الكمية</th><th>السعر</th><th>الخصم</th><th>الإجمالي</th><th>حذف</th></tr></thead><tbody>
-              {cart.map((item,index) => <tr key={item.product.id}><td>{index+1}</td><td><strong>{item.product.nameAr}</strong>{item.promoApplied && <small>{item.promoApplied}</small>}</td><td dir="ltr">{item.product.barcode || "—"}</td><td><div className="cashier-qty"><button onClick={()=>item.qty<=1?rm(item.product.id):upd(item.product.id,-1)}><Minus size={14}/></button><input key={item.qty} type="number" min="0.001" step="any" defaultValue={item.qty} onBlur={e=>setQty(item.product.id,e.target.value)}/><button onClick={()=>upd(item.product.id,1)}><Plus size={14}/></button></div></td><td>{item.product.category==="يدوي"?<input type="number" min="0" step="0.001" defaultValue={item.product.sellPrice} onBlur={e=>setItemPrice(item.product.id,e.target.value)}/>:item.product.sellPrice.toFixed(3)}</td><td>{isOwnerOrMgr?<input type="number" min="0" max="100" step="0.5" value={item.discount} onChange={e=>updd(item.product.id,Math.max(0,Math.min(100,Number(e.target.value))))}/>:item.discount}%</td><td><strong>{(item.product.sellPrice*item.qty*(1-item.discount/100)).toFixed(3)}</strong></td><td><button title="حذف" onClick={()=>rm(item.product.id)}><Trash2 size={16}/></button></td></tr>)}
-            </tbody></table></div>
-          )}
-        </div>
-
-        {/* Held orders */}
-        {holds.length > 0 && (
-          <div className="shrink-0 border-t !border-slate-200/60 px-3 py-2" style={{background:"#FFF5ED"}}>
-            <p className="text-xs font-bold text-orange-700 mb-1.5 flex items-center gap-1"><Archive size={11} /> طلبات معلقة ({holds.length})</p>
-            <div className="flex gap-1.5 flex-wrap">
-              {holds.map((h, i) => (
-                <button key={i} onClick={() => resume(i)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold border border-orange-200 bg-white text-orange-700 hover:bg-orange-100 transition-all">
-                  طلب {i+1} ({h.reduce((a,x)=>a+x.qty,0)} قطعة)
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="reference-footer">
-          <div className="reference-metrics">
-            <div><span>إجمالي قبل الخصم</span><strong>{sub.toFixed(3)}</strong></div>
-            <div><span>إجمالي الكمية</span><strong>{cart.reduce((n,i)=>n+i.qty,0)}</strong></div>
-            <div><span>عدد الأصناف</span><strong>{cart.length}</strong></div>
-            <div><span>الإجمالي المطلوب</span><strong>{finalTotal.toFixed(3)} JOD</strong></div>
-          </div>
-          {isOwnerOrMgr && <label className="reference-discount">خصم الفاتورة % <input type="number" min="0" max="100" step="0.5" value={disc} onChange={e=>setDisc(Math.max(0,Math.min(100,Number(e.target.value))))}/></label>}
-          <div className="reference-adjustments">{da>0&&<span>خصم: {da.toFixed(3)}</span>}{ta>0&&<span>ضريبة: {ta.toFixed(3)}</span>}{pointsDiscount>0&&<span>ولاء: {pointsDiscount.toFixed(3)}</span>}{giftDiscount>0&&<span>هدية: {giftDiscount.toFixed(3)}</span>}{couponDiscount>0&&<span>كوبون: {couponDiscount.toFixed(3)}</span>}</div>
-          <div className="reference-pay-buttons"><button onClick={()=>setCart([])}><Trash2 size={18}/>تفريغ السلة</button><button onClick={hold}><Archive size={18}/>تعليق الفاتورة</button><button onClick={doPrint}><Printer size={18}/>طباعة</button><button disabled={!cart.length} onClick={()=>setShowPay(true)}><CreditCard size={20}/>دفع وإتمام</button></div>
-        </div>
-      </div>
-
+    <div dir="rtl" className="checkout-terminal">
+      <main className="checkout-workspace" aria-label="نقطة البيع">
       {/* ══ CENTER PANEL — Products ════════════════════════════════════════════ */}
-      <div className="pos-products-panel min-w-0 flex flex-col overflow-hidden" style={{background:"#FFFFFF",color:"#24352f"}}>
-        <div className="cashier-reference-toolbar">
-          <div className="cashier-search-pair">
-            <label><Scan size={22}/><input ref={searchRef} placeholder="امسح الباركود هنا..." autoFocus onKeyDown={e=>{if(e.key==="Enter"){const code=e.currentTarget.value.trim();if(!code)return;const p=sortedProds.find(p=>p.barcode===code||p.barcodes?.includes(code)||p.sku===code);if(p){add(p);e.currentTarget.value="";setQ("");}else{setManualEntry({barcode:code});setManualForm({nameAr:"",sellPrice:"",qty:"1"});e.currentTarget.value="";}}}}/></label>
-            <label><Search size={22}/><input value={q} placeholder="ابحث باسم المنتج أو الكود..." onChange={e=>{setQ(e.target.value);setShowCatalog(true);setCat("");setPosTab("all");}} onKeyDown={handleSearchKey}/></label>
+      <div className="checkout-search">
+        <div className="checkout-toolbar">
+          <div className="checkout-search-pair">
+            <label><Scan size={22}/><input ref={searchRef} aria-label="الباركود" placeholder="امسح الباركود هنا..." autoFocus onKeyDown={e=>{if(e.key==="Enter"){const code=e.currentTarget.value.trim();if(!code)return;const p=sortedProds.find(p=>p.barcode===code||p.barcodes?.includes(code)||p.sku===code);if(p){add(p);e.currentTarget.value="";setQ("");}else{setManualEntry({barcode:code});setManualForm({nameAr:"",sellPrice:"",qty:"1"});e.currentTarget.value="";}}}}/></label>
+            <label><Search size={22}/><input aria-label="البحث عن المنتج" value={q} placeholder="ابحث باسم المنتج أو الكود..." onChange={e=>{setQ(e.target.value);setShowCatalog(true);setCat("");setPosTab("all");}} onKeyDown={handleSearchKey}/></label>
           </div>
-          <div className="cashier-reference-buttons">
+          <div className="checkout-buttons">
             <button onClick={()=>{setManualEntry({barcode:""});setManualForm({nameAr:"",sellPrice:"",qty:"1"});}}><Plus size={20}/>إضافة منتج يدوي</button>
             <button onClick={()=>{setManualEntry({barcode:"",miscellaneous:true});setManualForm({nameAr:"متفرقات",sellPrice:"",qty:"1"});}}>متفرقات</button>
             <button onClick={hold}>تعليق الفاتورة</button>
-            <button onClick={()=>{setShowCustSearch(true);document.querySelector<HTMLInputElement>(".pos-cart-panel input")?.focus();}}>اختيار العميل</button>
+            <button onClick={()=>{setShowCustSearch(true);requestAnimationFrame(()=>document.getElementById("invoice-customer")?.focus());}}>اختيار العميل</button>
           </div>
         </div>
         {/* Product catalog */}
-        {q.trim() ? (<div className="flex-1 min-h-0 overflow-y-auto p-3" style={{background:"#e8f3fb"}}>
+        {q.trim() ? (<div className="checkout-results">
           {prods.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full py-16">
-              <Package size={40} className="!text-slate-500/30 mb-3" />
-              <p className="!text-slate-500 text-sm font-bold">{!showCatalog && !q.trim() ? "امسح الباركود أو ابحث عن منتج لعرض النتائج" : posTab === "fav" ? "لا توجد مفضلات" : posTab === "recent" ? "لا يوجد سجل حديث" : "لا توجد منتجات مطابقة"}</p>
+              <Package size={40} className="text-muted-foreground/30 mb-3" />
+              <p className="text-muted-foreground text-sm font-bold">{!showCatalog && !q.trim() ? "امسح الباركود أو ابحث عن منتج لعرض النتائج" : posTab === "fav" ? "لا توجد مفضلات" : posTab === "recent" ? "لا يوجد سجل حديث" : "لا توجد منتجات مطابقة"}</p>
               {q && <button onClick={() => setQ("")} className="mt-2 text-xs text-indigo-900 hover:underline">مسح البحث</button>}
             </div>
           ) : vm === "grid" ? (
@@ -1653,7 +1529,7 @@ ${filtered.length > 0 ? `
                       </div>
                       {/* Name + price — always readable */}
                       <div className="px-2 pt-1.5 pb-2">
-                        <p className="text-xs font-bold leading-tight line-clamp-2 !text-slate-800" style={{minHeight:"2.3em"}}>
+                        <p className="text-xs font-bold leading-tight line-clamp-2 text-foreground" style={{minHeight:"2.3em"}}>
                           {p.nameAr}
                         </p>
                         <div className="flex items-baseline gap-1 mt-1">
@@ -1693,7 +1569,7 @@ ${filtered.length > 0 ? `
                       }
                     </div>
                     <div className="flex-1 text-right min-w-0">
-                      <p className="text-sm font-bold truncate !text-slate-800">{p.nameAr}</p>
+                      <p className="text-sm font-bold truncate text-foreground">{p.nameAr}</p>
                       <p className="text-xs" style={{color:"#7B849A"}}>
                         {p.category}{p.category ? " · " : ""}
                         <span className={outOfStock ? "text-red-500 font-bold" : lowStock ? "text-orange-500 font-bold" : "text-indigo-600 font-medium"}>
@@ -1721,67 +1597,163 @@ ${filtered.length > 0 ? `
         </div>) : null}
       </div>
 
-      {/* ══ RIGHT PANEL — Quick Actions ═══════════════════════════════════════ */}
-      <div className="pos-actions-panel flex flex-col overflow-hidden" style={{width:228,minWidth:228,background:"white"}}>
+      {/* ══ LEFT PANEL — Cart ══════════════════════════════════════════════════ */}
+      <div className="checkout-invoice">
 
-        {/* Header */}
-        <div className="shrink-0 px-4 py-3 border-b !border-slate-200" style={{background:"#237c9d"}}>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0" style={{background:"#43afd0",color:"#237c9d"}}>
-              {posUserName ? posUserName.charAt(0) : "P"}
+        {(showCustSearch || selectedCustomer) && <>
+        {/* Customer selector */}
+        <div className="shrink-0 px-3 py-2.5 border-b border-border relative">
+          <div className="flex gap-1.5">
+            <div className="flex-1 relative">
+              <input
+                type="text"
+                id="invoice-customer" autoFocus placeholder="اختر عميل (اختياري)..."
+                value={selectedCustomer ? selectedCustomer.name : customerQ}
+                onChange={e => { setCustomerQ(e.target.value); setShowCustSearch(true); setSelectedCustomer(null); }}
+                onFocus={() => setShowCustSearch(true)}
+                className="w-full h-9 rounded-xl border border-border bg-card text-sm px-3 pr-8 focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
+              />
+              <Users size={13} className="absolute right-2.5 top-2.5 text-muted-foreground pointer-events-none" />
+              {selectedCustomer && (
+                <button onClick={() => { setSelectedCustomer(null); setCustomerQ(""); }} className="absolute left-2.5 top-2.5 text-muted-foreground hover:text-foreground"><X size={13} /></button>
+              )}
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-black text-white truncate">{posUserName || "كاشير"}</p>
-              <p className="text-[10px]" style={{color:"rgba(200,164,92,0.8)"}}>
-                {session ? `${new Date(session.openedAt).toLocaleTimeString("ar-JO",{hour:"2-digit",minute:"2-digit"})} · مفتوح` : "جلسة مفتوحة"}
-              </p>
-            </div>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded" style={{background:"rgba(255,255,255,0.1)",color:"rgba(255,255,255,0.5)"}}>{invNo}</span>
+            <button onClick={() => setShowAddCust(true)} className="w-9 h-9 rounded-xl border border-border flex items-center justify-center hover:bg-slate-50 transition-all shrink-0">
+              <Plus size={14} className="text-muted-foreground" />
+            </button>
           </div>
+          {showCustSearch && customerQ && (
+            <div className="absolute right-3 left-3 top-full mt-1 bg-card border border-border rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto">
+              {posCustomers.filter(c => c.name.includes(customerQ) || (c.phone||"").includes(customerQ)).slice(0,8).map(c => (
+                <button key={c.id} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-all text-right"
+                  onClick={() => { setSelectedCustomer(c); setCustomerQ(""); setShowCustSearch(false); }}>
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-black" style={{background:"#237c9d",color:"white"}}>{c.name.charAt(0)}</div>
+                  <div className="text-right flex-1">
+                    <p className="text-sm font-bold text-foreground">{c.name}</p>
+                    <p className="text-xs text-muted-foreground">{c.phone}</p>
+                  </div>
+                  {(c.loyaltyPoints||0) > 0 && <span className="text-xs font-black" style={{color:"#43afd0"}}>{c.loyaltyPoints} نقطة</span>}
+                </button>
+              ))}
+              {posCustomers.filter(c => c.name.includes(customerQ) || (c.phone||"").includes(customerQ)).length === 0 && (
+                <p className="text-center py-3 text-sm text-muted-foreground">لا نتائج — <button className="text-indigo-900 font-bold" onClick={()=>{setShowCustSearch(false);setShowAddCust(true);}}>إضافة عميل جديد</button></p>
+              )}
+            </div>
+          )}
+          {selectedCustomer && (
+            <div className="flex items-center justify-between mt-1.5 px-1">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle size={12} style={{color:"#237c9d"}} />
+                <span className="text-xs font-bold" style={{color:"#237c9d"}}>{selectedCustomer.name}</span>
+              </div>
+              {(selectedCustomer.loyaltyPoints||0) > 0 && (
+                <div className="flex items-center gap-1">
+                  <Star size={11} style={{color:"#43afd0"}} />
+                  <span className="text-xs font-black" style={{color:"#43afd0"}}>{selectedCustomer.loyaltyPoints} نقطة</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="flex-1 overflow-y-auto">
-          {/* Payment method */}
-          <div className="px-3 pt-3 pb-2">
-            <p className="text-[10px] font-black !text-slate-500 mb-2 uppercase tracking-wider">طريقة الدفع</p>
-            <div className="grid grid-cols-2 gap-1.5">
-              {([
-                {id:"cash" as const,  label:"نقدي",  icon:<Banknote size={15}/>,   color:"#22C55E"},
-                {id:"cliq" as const,  label:"كليك",  icon:<Zap size={15}/>,         color:"#8B5CF6"},
-                {id:"card" as const,  label:"بطاقة", icon:<CreditCard size={15}/>,  color:"#3B82F6"},
-                {id:"credit" as const,label:"ذمة",   icon:<FileText size={15}/>,    color:"#F59E0B"},
-              ]).map(m => (
-                <button key={m.id} onClick={() => setPay(m.id)}
-                  className="flex flex-col items-center gap-1.5 py-3 rounded-xl border-2 transition-all font-bold text-xs"
-                  style={pay === m.id
-                    ? {background:m.color,borderColor:m.color,color:"white"}
-                    : {background:"#f9f9f9",borderColor:"#dcebf3",color:"#6b7280"}}>
-                  {m.icon}{m.label}
+        </>}
+        {/* Cart items */}
+        <div className="checkout-lines" onClick={() => showCustSearch && setShowCustSearch(false)}>
+          {cart.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full py-10 px-4">
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-3" style={{background:"#F0EEE9"}}>
+                <ShoppingCart size={28} style={{color:"#43afd0"}} />
+              </div>
+              <p className="text-sm font-bold text-muted-foreground">السلة فارغة</p>
+              <p className="text-xs text-muted-foreground mt-1">امسح الباركود أو ابحث عن المنتج</p>
+            </div>
+          ) : (
+            <div className="cashier-table-scroll"><table className="cashier-table" aria-label="أصناف الفاتورة"><thead><tr><th>#</th><th>المنتج</th><th>الباركود</th><th>الكمية</th><th>السعر</th><th>الخصم %</th><th>الإجمالي</th><th>إجراءات</th></tr></thead><tbody>
+              {cart.map((item,index) => <tr key={item.product.id}>
+                <td>{index+1}</td>
+                <td><div className="cashier-product">{item.product.image && <img src={item.product.image} alt="" onError={e => { e.currentTarget.hidden = true; }}/>}<div><strong>{item.product.nameAr}</strong>{item.promoApplied && <small>{item.promoApplied}</small>}</div></div></td>
+                <td dir="ltr">{item.product.barcode || "—"}</td>
+                <td><div className="cashier-qty">
+                  <button aria-label={"تقليل كمية "+item.product.nameAr} onClick={()=>item.qty<=1?rm(item.product.id):upd(item.product.id,-1)}><Minus size={14}/></button>
+                  <input id={"quantity-"+item.product.id} aria-label={"كمية "+item.product.nameAr} key={item.qty} type="number" min="0.001" step="any" defaultValue={item.qty} onBlur={e=>setQty(item.product.id,e.target.value)} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>
+                  <button aria-label={"زيادة كمية "+item.product.nameAr} onClick={()=>upd(item.product.id,1)}><Plus size={14}/></button>
+                </div></td>
+                <td>{item.product.category==="يدوي"?<input aria-label={"سعر "+item.product.nameAr} type="number" min="0" step="0.001" defaultValue={item.product.sellPrice} onBlur={e=>setItemPrice(item.product.id,e.target.value)}/>:item.product.sellPrice.toFixed(3)}</td>
+                <td>{isOwnerOrMgr?<input aria-label={"خصم "+item.product.nameAr} type="number" min="0" max="100" step="0.5" value={item.discount} onChange={e=>updd(item.product.id,Math.max(0,Math.min(100,Number(e.target.value))))}/>:item.discount}</td>
+                <td><strong>{(item.product.sellPrice*item.qty*(1-item.discount/100)).toFixed(3)}</strong></td>
+                <td><div className="cashier-row-actions"><button aria-label={"تعديل "+item.product.nameAr} onClick={()=>document.getElementById("quantity-"+item.product.id)?.focus()}><Edit2 size={16}/></button><button aria-label={"حذف "+item.product.nameAr} onClick={()=>rm(item.product.id)}><Trash2 size={16}/></button></div></td>
+              </tr>)}
+            </tbody></table></div>
+          )}
+        </div>
+
+        {/* Held orders */}
+        {holds.length > 0 && (
+          <div className="shrink-0 border-t border-border px-3 py-2" style={{background:"#FFF5ED"}}>
+            <p className="text-xs font-bold text-orange-700 mb-1.5 flex items-center gap-1"><Archive size={11} /> طلبات معلقة ({holds.length})</p>
+            <div className="flex gap-1.5 flex-wrap">
+              {holds.map((h, i) => (
+                <button key={i} onClick={() => resume(i)}
+                  className="px-2.5 py-1 rounded-lg text-xs font-bold border border-orange-200 bg-white text-orange-700 hover:bg-orange-100 transition-all">
+                  طلب {i+1} ({h.reduce((a,x)=>a+x.qty,0)} قطعة)
                 </button>
               ))}
             </div>
           </div>
+        )}
 
-          {/* Extra fields for cliq/card */}
-          {pay === "cliq" && (
-            <div className="px-3 pb-2 space-y-1.5">
-              <input type="text" value={cliqRef} onChange={e => setCliqRef(e.target.value)} placeholder="رقم مرجع كليك (اختياري)" className="w-full h-9 rounded-xl border !border-slate-200 !bg-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
-              <input type="text" value={cliqSender} onChange={e => setCliqSender(e.target.value)} placeholder="اسم المُرسِل (اختياري)" className="w-full h-9 rounded-xl border !border-slate-200 !bg-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
-            </div>
-          )}
-          {pay === "card" && (
-            <div className="px-3 pb-2">
-              <input type="text" value={cardRef} onChange={e => setCardRef(e.target.value)} placeholder="رقم مرجع البطاقة (اختياري)" className="w-full h-9 rounded-xl border !border-slate-200 !bg-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
-            </div>
-          )}
+        <div className="checkout-footer">
+          <div className="checkout-metrics">
+            <div><span>إجمالي قبل الخصم</span><strong>{sub.toFixed(3)}</strong></div>
+            <div><span>إجمالي الكمية</span><strong>{cart.reduce((n,i)=>n+i.qty,0)}</strong></div>
+            <div><span>عدد الأصناف</span><strong>{cart.length}</strong></div>
+            <div><span>الإجمالي المطلوب</span><strong>{finalTotal.toFixed(3)} JOD</strong></div>
+          </div>
+          {isOwnerOrMgr && <label className="checkout-discount">خصم الفاتورة % <input type="number" min="0" max="100" step="0.5" value={disc} onChange={e=>setDisc(Math.max(0,Math.min(100,Number(e.target.value))))}/></label>}
+          <div className="checkout-adjustments">{da>0&&<span>خصم: {da.toFixed(3)}</span>}{ta>0&&<span>ضريبة: {ta.toFixed(3)}</span>}{pointsDiscount>0&&<span>ولاء: {pointsDiscount.toFixed(3)}</span>}{giftDiscount>0&&<span>هدية: {giftDiscount.toFixed(3)}</span>}{couponDiscount>0&&<span>كوبون: {couponDiscount.toFixed(3)}</span>}</div>
+          <div className="checkout-pay-buttons"><button onClick={()=>setCart([])}><Trash2 size={18}/>تفريغ السلة</button><button onClick={() => { setCart([]); setSelectedCustomer(null); setDisc(0); }}><X size={18}/>إلغاء الفاتورة</button><button onClick={doPrint}><Printer size={18}/>طباعة</button><button disabled={!cart.length} onClick={()=>setShowPay(true)}><CreditCard size={20}/>دفع وإتمام</button></div>
+        </div>
+      </div>
 
+      <details className="checkout-tools"><summary>أدوات الكاشير والجلسة</summary><div className="checkout-tools-content">
+        <button onClick={() => setShowCalc(true)}><Calculator size={16}/>حاسبة</button>
+        <button onClick={() => { refreshShift(); setShowShift(true); }}><Activity size={16}/>تقرير الشفت</button>
+        <button onClick={() => { setClosingBal(""); setShowCloseSession(true); }}><Power size={16}/>إغلاق الجلسة</button>
+            <button onClick={openDrawer} disabled={drawerOpening}
+              className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border border-border text-xs font-bold hover:bg-slate-50 transition-all disabled:opacity-40">
+              <Banknote size={13} className="text-muted-foreground" />{drawerOpening ? "جاري الفتح..." : "فتح الدرج النقدي"}
+            </button>
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-border bg-slate-50">
+              <span className="text-xs text-muted-foreground">فتح الدرج تلقائياً</span>
+              <Toggle value={drawerAuto} onChange={async (enabled: boolean) => { if (!enabled) { setDrawerAuto(false); return; } try { const { prepareCashDrawer } = await import("./cashDrawer"); const result = await prepareCashDrawer(); if (result === "ready") { setDrawerAuto(true); showToast("تم منح الإذن للمنفذ التسلسلي فقط. هذا لا يضمن توافق درجك قبل الاختبار.", "warning"); } else if (result === "no_serial") showToast("هذا المتصفح لا يدعم الاتصال التسلسلي المباشر. قد تحتاج برنامج ربط للطابعة.", "warning"); else if (result === "cancelled") showToast("لم يتم اختيار منفذ؛ بقي الفتح التلقائي معطلاً.", "warning"); else showToast("تعذر إعداد المنفذ؛ بقي الفتح التلقائي معطلاً.", "error"); } catch { showToast("تعذر إعداد اتصال الدرج؛ بقي الفتح التلقائي معطلاً.", "error"); } }} />
+            </div>
+
+      </div></details>
+      {/* Payment Modal */}
+      {showPay && (
+        <Modal title="إتمام عملية الدفع" sub={`الإجمالي: ${finalTotal.toFixed(3)} JOD`} onClose={() => setShowPay(false)} size="md">
+          <div className="space-y-4">
+            <div className="grid grid-cols-4 gap-1.5">
+              {([
+                {id:"cash" as const,  label:"نقدي",  icon:<Banknote size={15}/>},
+                {id:"cliq" as const,  label:"كليك",  icon:<Zap size={15}/>},
+                {id:"card" as const,  label:"بطاقة", icon:<CreditCard size={15}/>},
+                {id:"credit" as const,label:"ذمة",   icon:<FileText size={15}/>},
+              ]).map(m => (
+                <button key={m.id} onClick={() => setPay(m.id)}
+                  className="flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 transition-all text-xs font-bold"
+                  style={pay === m.id ? {background:"#237c9d",borderColor:"#237c9d",color:"white"} : {background:"#f9f9f9",borderColor:"#dcebf3",color:"#6b7280"}}>
+                  {m.icon}{m.label}
+                </button>
+              ))}
+            </div>
           {/* Gift card + Coupon + Loyalty */}
           <div className="px-3 pb-2 space-y-1.5">
             <div className="flex gap-1.5">
-              <input type="text" value={giftCode} onChange={e => setGiftCode(e.target.value.toUpperCase())} placeholder="كود بطاقة هدية..." className="flex-1 h-9 rounded-xl border !border-slate-200 !bg-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
+              <input type="text" value={giftCode} onChange={e => setGiftCode(e.target.value.toUpperCase())} placeholder="كود بطاقة هدية..." className="flex-1 h-9 rounded-xl border border-border bg-card text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
               <button onClick={checkGiftCard} disabled={!giftCode.trim() || giftChecking}
-                className="w-9 h-9 rounded-xl border !border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-all shrink-0 disabled:opacity-40">
-                <Gift size={13} className="!text-slate-500" />
+                className="w-9 h-9 rounded-xl border border-border flex items-center justify-center hover:bg-slate-50 transition-all shrink-0 disabled:opacity-40">
+                <Gift size={13} className="text-muted-foreground" />
               </button>
             </div>
             {giftCard && (
@@ -1792,10 +1764,10 @@ ${filtered.length > 0 ? `
               </div>
             )}
             <div className="flex gap-1.5">
-              <input type="text" value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="كود كوبون خصم..." className="flex-1 h-9 rounded-xl border !border-slate-200 !bg-white text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
+              <input type="text" value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="كود كوبون خصم..." className="flex-1 h-9 rounded-xl border border-border bg-card text-xs px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
               <button onClick={checkCoupon} disabled={!couponCode.trim() || couponChecking}
-                className="w-9 h-9 rounded-xl border !border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-all shrink-0 disabled:opacity-40">
-                <Tag size={13} className="!text-slate-500" />
+                className="w-9 h-9 rounded-xl border border-border flex items-center justify-center hover:bg-slate-50 transition-all shrink-0 disabled:opacity-40">
+                <Tag size={13} className="text-muted-foreground" />
               </button>
             </div>
             {coupon && (
@@ -1815,73 +1787,7 @@ ${filtered.length > 0 ? `
             )}
           </div>
 
-          {/* Checkout button */}
-          <div className="px-3 pb-3">
-            <button onClick={() => cart.length > 0 && setShowPay(true)} disabled={cart.length===0}
-              className="w-full rounded-xl font-black py-4 flex flex-col items-center gap-0.5 transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{background: cart.length > 0 ? "linear-gradient(135deg,#237c9d,#1e4a3f)" : "#dcebf3", color: cart.length > 0 ? "#F5F6FA" : "#7B849A"}}>
-              <span className="text-lg font-black">{finalTotal > 0 ? `${finalTotal.toFixed(3)} JOD` : "0.000 JOD"}</span>
-              <span className="text-xs font-bold opacity-80">اضغط للدفع</span>
-            </button>
-          </div>
-
-          {/* Quick actions */}
-          <div className="px-3 pb-3 border-t !border-slate-200/60 pt-3 space-y-1.5">
-            <p className="text-[10px] font-black !text-slate-500 mb-2 uppercase tracking-wider">إجراءات سريعة</p>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button onClick={hold} disabled={cart.length===0}
-                className="flex items-center justify-center gap-1.5 h-10 rounded-xl border !border-slate-200 text-xs font-bold hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-all disabled:opacity-40">
-                <Archive size={13} />تعليق
-              </button>
-              <button onClick={() => setShowCalc(true)}
-                className="flex items-center justify-center gap-1.5 h-10 rounded-xl border !border-slate-200 text-xs font-bold hover:bg-slate-50 transition-all">
-                <Calculator size={13} />حاسبة
-              </button>
-            </div>
-            <button onClick={openDrawer} disabled={drawerOpening}
-              className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border !border-slate-200 text-xs font-bold hover:bg-slate-50 transition-all disabled:opacity-40">
-              <Banknote size={13} className="!text-slate-500" />{drawerOpening ? "جاري الفتح..." : "فتح الدرج النقدي"}
-            </button>
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl border !border-slate-200/60 bg-slate-50">
-              <span className="text-xs !text-slate-500">فتح الدرج تلقائياً</span>
-              <Toggle value={drawerAuto} onChange={async (enabled: boolean) => { if (!enabled) { setDrawerAuto(false); return; } try { const { prepareCashDrawer } = await import("./cashDrawer"); const result = await prepareCashDrawer(); if (result === "ready") { setDrawerAuto(true); showToast("تم منح الإذن للمنفذ التسلسلي فقط. هذا لا يضمن توافق درجك قبل الاختبار.", "warning"); } else if (result === "no_serial") showToast("هذا المتصفح لا يدعم الاتصال التسلسلي المباشر. قد تحتاج برنامج ربط للطابعة.", "warning"); else if (result === "cancelled") showToast("لم يتم اختيار منفذ؛ بقي الفتح التلقائي معطلاً.", "warning"); else showToast("تعذر إعداد المنفذ؛ بقي الفتح التلقائي معطلاً.", "error"); } catch { showToast("تعذر إعداد اتصال الدرج؛ بقي الفتح التلقائي معطلاً.", "error"); } }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom shift controls */}
-        <div className="shrink-0 border-t !border-slate-200 px-3 py-2.5 space-y-1.5">
-          <button onClick={() => { refreshShift(); setShowShift(true); }}
-            className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border !border-slate-200 text-xs font-bold hover:bg-slate-50 transition-all">
-            <Activity size={13} className="!text-slate-500" />تقرير الشفت
-          </button>
-          <button onClick={() => { setClosingBal(""); setShowCloseSession(true); }}
-            className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border-2 text-xs font-bold transition-all hover:opacity-80"
-            style={{borderColor:"#237c9d",color:"#237c9d"}}>
-            <Power size={13} />إغلاق الجلسة
-          </button>
-        </div>
-      </div>
-
-      {/* Payment Modal */}
-      {showPay && (
-        <Modal title="إتمام عملية الدفع" sub={`الإجمالي: ${finalTotal.toFixed(3)} JOD`} onClose={() => setShowPay(false)} size="md">
-          <div className="space-y-4">
-            <div className="grid grid-cols-4 gap-1.5">
-              {([
-                {id:"cash" as const,  label:"نقدي",  icon:<Banknote size={15}/>},
-                {id:"cliq" as const,  label:"كليك",  icon:<Zap size={15}/>},
-                {id:"card" as const,  label:"بطاقة", icon:<CreditCard size={15}/>},
-                {id:"credit" as const,label:"ذمة",   icon:<FileText size={15}/>},
-              ]).map(m => (
-                <button key={m.id} onClick={() => setPay(m.id)}
-                  className="flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 transition-all text-xs font-bold"
-                  style={pay === m.id ? {background:"#237c9d",borderColor:"#237c9d",color:"white"} : {background:"#f9f9f9",borderColor:"#dcebf3",color:"#6b7280"}}>
-                  {m.icon}{m.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl border !border-slate-200 bg-slate-50">
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-border bg-slate-50">
               <span className="text-sm font-bold">دفع مختلط (أكثر من وسيلة)</span>
               <Toggle value={splitMode} onChange={setSplitMode} />
             </div>
@@ -1893,7 +1799,7 @@ ${filtered.length > 0 ? `
                 <div className="grid grid-cols-4 gap-1.5">
                   {[finalTotal, Math.ceil(finalTotal), Math.ceil(finalTotal/5)*5, Math.ceil(finalTotal/10)*10].filter((v,i,a) => a.indexOf(v)===i).map(v => (
                     <button key={v} onClick={() => setCash(v.toFixed(3))}
-                      className="h-9 rounded-xl border !border-slate-200 text-xs font-bold hover:bg-indigo-700 hover:text-white hover:border-indigo-400 transition-all">
+                      className="h-9 rounded-xl border border-border text-xs font-bold hover:bg-indigo-700 hover:text-white hover:border-indigo-400 transition-all">
                       {v.toFixed(3)}
                     </button>
                   ))}
@@ -1907,17 +1813,17 @@ ${filtered.length > 0 ? `
               </div>
             )}
             {pay === "cliq" && (
-              <div className="space-y-3 p-4 bg-muted/40 border !border-slate-200 rounded-xl">
+              <div className="space-y-3 p-4 bg-muted/40 border border-border rounded-xl">
                 <div className="flex items-center gap-2 mb-1"><CreditCard size={20} className="text-indigo-900" /><p className="font-bold">دفع عبر كليك</p></div>
                 <F label="رقم مرجع المعاملة (اختياري)"><TInput value={cliqRef} onChange={setCliqRef} placeholder="مثال: TX-123456" /></F>
                 <F label="اسم المُرسِل (اختياري)"><TInput value={cliqSender} onChange={setCliqSender} placeholder="اسم العميل المُرسِل" /></F>
               </div>
             )}
             {pay === "card" && (
-              <div className="space-y-3 p-4 bg-muted/40 border !border-slate-200 rounded-xl">
+              <div className="space-y-3 p-4 bg-muted/40 border border-border rounded-xl">
                 <div className="flex items-center gap-2 mb-1"><CreditCard size={20} className="text-indigo-900" /><p className="font-bold">دفع بالبطاقة</p></div>
                 <F label="رقم المرجع / التفويض (اختياري)"><TInput value={cardRef} onChange={setCardRef} placeholder="مثال: AUTH-789012" /></F>
-                <p className="text-xs !text-slate-500">أدخل البطاقة في القارئ وانتظر التفويض</p>
+                <p className="text-xs text-muted-foreground">أدخل البطاقة في القارئ وانتظر التفويض</p>
               </div>
             )}
             {pay === "credit" && (
@@ -1931,8 +1837,8 @@ ${filtered.length > 0 ? `
               </div>
             )}
             {splitMode && (
-              <div className="border !border-slate-200 rounded-xl overflow-hidden">
-                <div className="px-3 py-2.5 bg-muted/40 border-b !border-slate-200 flex items-center justify-between">
+              <div className="border border-border rounded-xl overflow-hidden">
+                <div className="px-3 py-2.5 bg-muted/40 border-b border-border flex items-center justify-between">
                   <p className="text-sm font-bold">الدفع المختلط</p>
                   <span className={`text-xs font-black px-2 py-0.5 rounded-full ${splitRemaining <= 0 ? "bg-emerald-100 text-indigo-700 border border-indigo-200" : "bg-orange-100 text-orange-700 border border-orange-200"}`}>
                     {splitRemaining <= 0 ? "✓ مغطى" : `متبقي: ${splitRemaining.toFixed(3)} JOD`}
@@ -1942,15 +1848,15 @@ ${filtered.length > 0 ? `
                   {splitRows.map((row, i) => (
                     <div key={i} className="flex gap-2 items-center">
                       <select value={row.method} onChange={e => setSplitRows(prev => prev.map((r,j) => j===i ? {...r, method: e.target.value as SplitRow["method"]} : r))}
-                        className="h-9 rounded-xl border !border-slate-200 !bg-white text-sm px-2 focus:outline-none focus:ring-2 focus:ring-indigo-300/60 shrink-0 w-24">
+                        className="h-9 rounded-xl border border-border bg-card text-sm px-2 focus:outline-none focus:ring-2 focus:ring-indigo-300/60 shrink-0 w-24">
                         <option value="cash">نقدي</option><option value="cliq">كليك</option><option value="card">بطاقة</option>
                       </select>
                       <input type="number" value={row.amount} onChange={e => setSplitRows(prev => prev.map((r,j) => j===i ? {...r, amount: e.target.value} : r))}
-                        placeholder="0.000" className="flex-1 h-9 text-sm rounded-xl border !border-slate-200 !bg-white px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
-                      {splitRows.length > 2 && <button onClick={() => setSplitRows(prev => prev.filter((_,j)=>j!==i))} className="w-9 h-9 flex items-center justify-center rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 border !border-slate-200 transition-all">✕</button>}
+                        placeholder="0.000" className="flex-1 h-9 text-sm rounded-xl border border-border bg-card px-3 focus:outline-none focus:ring-2 focus:ring-indigo-300/60" />
+                      {splitRows.length > 2 && <button onClick={() => setSplitRows(prev => prev.filter((_,j)=>j!==i))} className="w-9 h-9 flex items-center justify-center rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 border border-border transition-all">✕</button>}
                     </div>
                   ))}
-                  {splitRows.length < 4 && <button onClick={() => setSplitRows(prev => [...prev, {method:"cash",amount:""}])} className="w-full h-8 border border-dashed !border-slate-200 rounded-xl text-xs font-bold !text-slate-500 hover:border-indigo-400 hover:text-indigo-900 transition-all">+ إضافة طريقة دفع</button>}
+                  {splitRows.length < 4 && <button onClick={() => setSplitRows(prev => [...prev, {method:"cash",amount:""}])} className="w-full h-8 border border-dashed border-border rounded-xl text-xs font-bold text-muted-foreground hover:border-indigo-400 hover:text-indigo-900 transition-all">+ إضافة طريقة دفع</button>}
                   {splitRemaining > 0.005 && <button onClick={() => setSplitRows(prev => { const cp = [...prev]; cp[0] = {...cp[0], amount: (parseFloat(cp[0].amount||"0") + splitRemaining).toFixed(3)}; return cp; })} className="w-full h-8 bg-indigo-100 text-indigo-900 rounded-xl text-xs font-bold hover:bg-indigo-700/20 transition-all">إضافة المتبقي ({splitRemaining.toFixed(3)} JOD) للأول</button>}
                 </div>
               </div>
@@ -2045,7 +1951,7 @@ ${filtered.length > 0 ? `
           <Modal title="الآلة الحاسبة" onClose={() => setShowCalc(false)} size="sm">
             <div className="space-y-3">
               <div className="bg-slate-50 rounded-xl p-4 text-right">
-                {calcExpr && <p className="text-xs !text-slate-500 mb-1 font-mono">{calcExpr}</p>}
+                {calcExpr && <p className="text-xs text-muted-foreground mb-1 font-mono">{calcExpr}</p>}
                 <p className="text-3xl font-black font-mono">{calcDisplay}</p>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -2091,18 +1997,18 @@ ${filtered.length > 0 ? `
           <Modal title="مبيعات الشفت الحالي" sub={session ? `${posUserName ? posUserName + " · " : ""}فُتح: ${new Date(session.openedAt).toLocaleString("ar-JO")}` : ""} onClose={() => setShowShift(false)} size="xl">
             <div className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="bg-card border !border-slate-200 rounded-xl p-3 text-center"><p className="text-xs !text-slate-500 mb-1">فواتير</p><p className="font-black text-xl">{shiftTotals.count}</p></div>
-                <div className="bg-card border !border-slate-200 rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#22C55E"}}><p className="text-xs !text-slate-500 mb-1">إجمالي المبيعات</p><p className="font-black text-xl text-indigo-600">{shiftTotals.gross.toFixed(3)} JOD</p></div>
-                <div className="bg-card border !border-slate-200 rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#4F46E5"}}><p className="text-xs !text-slate-500 mb-1">نقدي</p><p className="font-black text-xl text-indigo-900">{shiftTotals.cash.toFixed(3)} JOD</p></div>
-                <div className="bg-card border !border-slate-200 rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#8B5CF6"}}><p className="text-xs !text-slate-500 mb-1">كليك + بطاقة</p><p className="font-black text-xl" style={{color:"#8B5CF6"}}>{(shiftTotals.cliq + shiftTotals.card).toFixed(3)} JOD</p></div>
+                <div className="bg-card border border-border rounded-xl p-3 text-center"><p className="text-xs text-muted-foreground mb-1">فواتير</p><p className="font-black text-xl">{shiftTotals.count}</p></div>
+                <div className="bg-card border border-border rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#22C55E"}}><p className="text-xs text-muted-foreground mb-1">إجمالي المبيعات</p><p className="font-black text-xl text-indigo-600">{shiftTotals.gross.toFixed(3)} JOD</p></div>
+                <div className="bg-card border border-border rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#4F46E5"}}><p className="text-xs text-muted-foreground mb-1">نقدي</p><p className="font-black text-xl text-indigo-900">{shiftTotals.cash.toFixed(3)} JOD</p></div>
+                <div className="bg-card border border-border rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#8B5CF6"}}><p className="text-xs text-muted-foreground mb-1">كليك + بطاقة</p><p className="font-black text-xl" style={{color:"#8B5CF6"}}>{(shiftTotals.cliq + shiftTotals.card).toFixed(3)} JOD</p></div>
                 {shiftTotals.credit > 0 && <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 text-center"><p className="text-xs text-orange-600 mb-1">ذمم غير محصّلة</p><p className="font-black text-xl text-orange-600">{shiftTotals.credit.toFixed(3)} JOD</p></div>}
               </div>
               {shiftProducts.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold !text-slate-500 mb-2 flex items-center gap-1"><Package size={12} /> المنتجات المباعة ({shiftProducts.length} صنف · {shiftTotals.items} قطعة)</p>
-                  <div className="border !border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                  <p className="text-xs font-bold text-muted-foreground mb-2 flex items-center gap-1"><Package size={12} /> المنتجات المباعة ({shiftProducts.length} صنف · {shiftTotals.items} قطعة)</p>
+                  <div className="border border-border rounded-xl overflow-hidden max-h-48 overflow-y-auto">
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 sticky top-0"><tr><th className="px-3 py-2 text-right font-bold !text-slate-500">المنتج</th><th className="px-3 py-2 text-center font-bold !text-slate-500">الكمية</th><th className="px-3 py-2 text-left font-bold !text-slate-500">المبلغ</th></tr></thead>
+                      <thead className="bg-slate-50 sticky top-0"><tr><th className="px-3 py-2 text-right font-bold text-muted-foreground">المنتج</th><th className="px-3 py-2 text-center font-bold text-muted-foreground">الكمية</th><th className="px-3 py-2 text-left font-bold text-muted-foreground">المبلغ</th></tr></thead>
                       <tbody className="divide-y divide-slate-100">
                         {shiftProducts.map(p => (<tr key={p.nameAr} className="hover:bg-slate-50"><td className="px-3 py-2">{p.nameAr}</td><td className="px-3 py-2 text-center font-bold text-indigo-600">{p.qty}</td><td className="px-3 py-2 text-left font-mono">{p.total.toFixed(3)}</td></tr>))}
                       </tbody>
@@ -2111,11 +2017,11 @@ ${filtered.length > 0 ? `
                 </div>
               )}
               <div>
-                <p className="text-xs font-bold !text-slate-500 mb-2">الفواتير</p>
-                <div className="border !border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
-                  {shiftSalesList.length === 0 ? <p className="text-center py-6 text-sm !text-slate-500">لا توجد مبيعات في هذا الشفت</p> : (
+                <p className="text-xs font-bold text-muted-foreground mb-2">الفواتير</p>
+                <div className="border border-border rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                  {shiftSalesList.length === 0 ? <p className="text-center py-6 text-sm text-muted-foreground">لا توجد مبيعات في هذا الشفت</p> : (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 sticky top-0"><tr>{["الفاتورة","العميل","المبلغ","الدفع","الوقت"].map(h => <th key={h} className="px-3 py-2 text-right font-bold !text-slate-500">{h}</th>)}</tr></thead>
+                      <thead className="bg-slate-50 sticky top-0"><tr>{["الفاتورة","العميل","المبلغ","الدفع","الوقت"].map(h => <th key={h} className="px-3 py-2 text-right font-bold text-muted-foreground">{h}</th>)}</tr></thead>
                       <tbody className="divide-y divide-slate-100">
                         {shiftSalesList.map(s => (
                           <tr key={s.id} className="hover:bg-slate-50">
@@ -2123,7 +2029,7 @@ ${filtered.length > 0 ? `
                             <td className="px-3 py-2">{s.customerName || "نقدي"}</td>
                             <td className="px-3 py-2 font-bold">{s.total.toFixed(3)} JOD</td>
                             <td className="px-3 py-2">{s.payMethod === "cash" ? "نقدي" : s.payMethod === "cliq" ? "كليك" : s.payMethod === "card" ? "بطاقة" : "ذمة"}</td>
-                            <td className="px-3 py-2 !text-slate-500">{new Date(s.createdAt).toLocaleTimeString("ar-JO",{hour:"2-digit",minute:"2-digit"})}</td>
+                            <td className="px-3 py-2 text-muted-foreground">{new Date(s.createdAt).toLocaleTimeString("ar-JO",{hour:"2-digit",minute:"2-digit"})}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -2171,12 +2077,12 @@ ${filtered.length > 0 ? `
         <Modal title="إغلاق الجلسة النقدية" sub={`فُتحت: ${new Date(session?.openedAt || Date.now()).toLocaleString("ar-JO")}`} onClose={() => setShowCloseSession(false)} size="sm">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-card border !border-slate-200 rounded-xl p-3 text-center">
-                <p className="text-xs !text-slate-500 mb-1">الرصيد الافتتاحي</p>
-                <p className="font-black text-lg !text-slate-800">{session?.openingBalance?.toFixed(3)} JOD</p>
+              <div className="bg-card border border-border rounded-xl p-3 text-center">
+                <p className="text-xs text-muted-foreground mb-1">الرصيد الافتتاحي</p>
+                <p className="font-black text-lg text-foreground">{session?.openingBalance?.toFixed(3)} JOD</p>
               </div>
-              <div className="bg-card border !border-slate-200 rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#22C55E"}}>
-                <p className="text-xs !text-slate-500 mb-1">إجمالي المبيعات</p>
+              <div className="bg-card border border-border rounded-xl p-3 text-center" style={{borderRightWidth:3,borderRightColor:"#22C55E"}}>
+                <p className="text-xs text-muted-foreground mb-1">إجمالي المبيعات</p>
                 <p className="font-black text-lg text-indigo-600">{total.toFixed(3)} JOD</p>
               </div>
             </div>
@@ -2185,7 +2091,7 @@ ${filtered.length > 0 ? `
             </F>
             {closingBal && (
               <div className={`p-3 rounded-xl border-2 text-center ${parseFloat(closingBal) >= (session?.openingBalance || 0) ? "border-indigo-200 bg-indigo-50" : "border-red-200 bg-red-50"}`}>
-                <p className="text-xs !text-slate-500 mb-1">الفرق</p>
+                <p className="text-xs text-muted-foreground mb-1">الفرق</p>
                 <p className={`font-black text-lg ${parseFloat(closingBal) >= (session?.openingBalance || 0) ? "text-indigo-700" : "text-red-700"}`}>
                   {(parseFloat(closingBal) - (session?.openingBalance || 0)).toFixed(3)} JOD
                 </p>
